@@ -205,7 +205,7 @@
     if (minis.has(r.id)) return minis.get(r.id);
     let cv = null;
     try {
-      cv = document.createElement('canvas'); cv.width = r.w * PX; cv.height = r.h * PX;
+      cv = G().watch(document.createElement('canvas')); cv.width = r.w * PX; cv.height = r.h * PX;
       const m = cv.getContext && cv.getContext('2d');
       if (!m || !m.fillRect || !m.createLinearGradient) cv = null;
       else {
@@ -563,5 +563,6 @@
     return { frame: f, h: TAG_H, kitten: { x: ox + pb.x / T * sc, y: oy + pb.y / T * sc - 4, w: 44, h: 44 },
       tags: zoneTags(G().ctx, seenRooms(), sc, ox, oy, [{ x: ox + pb.x / T * sc, y: oy + pb.y / T * sc - 4, w: 44, h: 44 }]) };
   }
+  G().onReset(() => minis.clear());
   BB.MapView = { currentTags, draw, catFace, ZOOM, openFull, pan, glideBy, tick, tapFull, controlAt, fitZoom, zoom: () => zoom };
 })(window.BB);

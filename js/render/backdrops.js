@@ -650,6 +650,7 @@
     }
   }
 
+  G.onReset(() => { pending.clear(); cache.clear(); });
   BB.Backdrops = {
     draw, drawSky, layersFor, cloud, warm, clear,
     // painters the boss arenas borrow for their scenery

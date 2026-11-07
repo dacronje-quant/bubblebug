@@ -14,13 +14,14 @@
 
   function ensure() {
     if (!shade) {
-      const c = document.createElement('canvas');
+      const c = G.watch(document.createElement('canvas'));
       c.width = Math.ceil(G.W * RES); c.height = Math.ceil(G.H * RES);
       shade = { canvas: c, ctx: c.getContext('2d') };
     }
     return shade;
   }
 
+  G.onReset(() => { shade = null; });
   BB.Lighting = {
     // x, y in screen (logical) px
     add(x, y, r, color = '#fff2c8', strength = 1) { lights.push({ x, y, r, color, strength }); },

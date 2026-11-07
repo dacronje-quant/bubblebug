@@ -289,5 +289,6 @@
     c.restore();
   }
 
+  G.onReset(() => frontCache.clear());
   BB.Scenery = { updateBack, drawBack, drawFront, clear: () => { frontCache.clear(); } };
 })(window.BB);

@@ -92,14 +92,41 @@
 
     // Offscreen canvas sized in logical px, drawn at the current scale
     offscreen(w, h, scale = G.scale) {
-      const c = document.createElement('canvas');
+      const c = G.watch(document.createElement('canvas'));
       c.width = Math.max(1, Math.ceil(w * scale));
       c.height = Math.max(1, Math.ceil(h * scale));
       const x = c.getContext('2d');
       x.setTransform(scale, 0, 0, scale, 0, 0);
       return { canvas: c, ctx: x, w, h, scale };
     },
+
+    // ──── Pictures the browser threw away ────
+    // Ground, ledges, backdrops and sprites are painted once into hidden
+    // canvases and reused. A tablet short on memory (or waking from sleep)
+    // may wipe those canvases; they then stay blank and a room loses its
+    // floor and scenery. So when the browser says a canvas was lost, or
+    // the game comes back after being hidden, every cache is thrown away
+    // and repainted as it's next needed.
+    epoch: 0,                 // bumps each time the caches are thrown away
+    watch(c) {
+      c.addEventListener('contextlost', G.lost);
+      c.addEventListener('contextrestored', G.lost);
+      return c;
+    },
+    lost() { lostFlag = true; },
+    onReset(fn) { resets.push(fn); },
+    // call once a frame, before drawing: true if the caches were reset
+    repaintIfLost() {
+      if (!lostFlag) return false;
+      lostFlag = false;
+      G.epoch++;
+      for (const fn of resets) fn();
+      return true;
+    },
   };
+  let lostFlag = false;
+  const resets = [];
+  G.watch(canvas);
 
   // ──── Cached soft glow sprites (for additive light) ────
   const glowCache = new Map();
@@ -107,7 +134,7 @@
     const key = color + size;
     let c = glowCache.get(key);
     if (!c) {
-      c = document.createElement('canvas');
+      c = G.watch(document.createElement('canvas'));
       c.width = c.height = size * 2;
       const x = c.getContext('2d');
       const g = x.createRadialGradient(size, size, 0, size, size, size);
@@ -121,6 +148,7 @@
     }
     return c;
   };
+  G.onReset(() => glowCache.clear());
   G.drawGlow = function (x, y, r, color, alpha = 1, c = ctx) {
     const img = G.glow(color);
     const prev = c.globalAlpha;

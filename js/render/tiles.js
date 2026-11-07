@@ -1239,5 +1239,6 @@
     for (const [k, v] of squash) { if (v <= 1) squash.delete(k); else squash.set(k, v - 1); }
   }
 
+  G.onReset(() => { cache.clear(); flowerSprites.clear(); });
   BB.Tiles = { warm, drawBounds, drawStatic, drawUnder, drawLive, bounce, tick, flower, flowerStamp, crystalCluster, clear: () => cache.clear() };
 })(window.BB);

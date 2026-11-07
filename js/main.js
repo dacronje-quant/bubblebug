@@ -98,6 +98,7 @@
     }
     if (steps >= 6) acc = 0;
     const drawStart = performance.now();
+    BB.G.repaintIfLost(); // (a tablet may have wiped the cached pictures)
     Main.draw(acc / C.STEP);
     const end = performance.now();
     lastWork = end - start; lastDraw = end - drawStart;
@@ -161,6 +162,9 @@
     // stepping away from the tablet pauses the game
     document.addEventListener('visibilitychange', () => {
       last = performance.now(); acc = 0; lastWork = lastDraw = 0;
+      // back from sleep or another app: the browser may have quietly wiped
+      // the cached pictures, so paint them afresh
+      if (!document.hidden) BB.G.lost();
       BB.RenderMotion.reset(); BB.FrameQuality.reset();
       if (document.hidden && Main.name === 'play' && !BB.Play.gift) Main.go('pause');
     });

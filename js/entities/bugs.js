@@ -356,7 +356,7 @@
     BB.Critters.shadow(c, b.kind, x, y, st);
     const scale = BB.G.scale, tick = Math.floor(b.t);
     let sp = b.sprite;
-    if (!sp || sp.scale !== scale) sp = b.sprite = Object.assign(BB.G.offscreen(SPRITE_W, SPRITE_H, scale), { t: null });
+    if (!sp || sp.scale !== scale || sp.epoch !== BB.G.epoch) sp = b.sprite = Object.assign(BB.G.offscreen(SPRITE_W, SPRITE_H, scale), { t: null, epoch: BB.G.epoch });
     if (sp.t === null || tick - sp.t >= stride || tick < sp.t) {
       const o = sp.ctx;
       o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, sp.canvas.width, sp.canvas.height);
