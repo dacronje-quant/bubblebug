@@ -1,6 +1,7 @@
 // ════════════════════════════════════════════════════════════════
 //  SELECT — pick your kitten for a brand-new adventure. Tap a kitten (or
 //  use ◀ ▶ and jump). The highlighted kitten hops and mews hello.
+//  The chosen kitten then stars in the opening story (scenes/intro.js).
 //  (Continuing a saved adventure goes straight from the title screen
 //  into the game with the kitten it was saved with.)
 // ════════════════════════════════════════════════════════════════
@@ -49,7 +50,8 @@
       if (this.chosen) {
         if (++this.chosenT === 55) {
           BB.Save.data.cat = this.chosen;
-          BB.Main.go('play', { cat: this.chosen });
+          // the opening story comes first, then the adventure
+          BB.Main.go('intro', { cat: this.chosen });
         }
         return;
       }

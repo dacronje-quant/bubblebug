@@ -83,6 +83,22 @@
     c.restore();
     c.strokeStyle = '#7a4e2c'; c.lineWidth = 4;
     c.beginPath(); c.moveTo(x + w / 2, y); c.lineTo(x + w / 2, y + h); c.moveTo(x, y + h / 2); c.lineTo(x + w, y + h / 2); c.stroke();
+    // a glint on the glass, a sill, and gathered pink curtains on a rail
+    c.fillStyle = 'rgba(255,255,255,0.2)';
+    c.beginPath(); c.moveTo(x + 6, y + h * 0.5); c.lineTo(x + w * 0.3, y + 4); c.lineTo(x + w * 0.42, y + 4); c.lineTo(x + 6, y + h * 0.72); c.closePath(); c.fill();
+    c.fillStyle = '#a8703f'; G().rrect(x - 13, y + h + 5, w + 26, 9, 4, c); c.fill();
+    c.fillStyle = '#c48a56'; G().rrect(x - 13, y + h + 5, w + 26, 4, 2, c); c.fill();
+    c.strokeStyle = '#7a4e2c'; c.lineWidth = 3.5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x - 20, y - 12); c.lineTo(x + w + 20, y - 12); c.stroke();
+    for (const d of [-1, 1]) {
+      const ex = d < 0 ? x - 15 : x + w + 15, ix = ex - d * w * 0.34;
+      c.fillStyle = '#ff9ec0';
+      c.beginPath(); c.moveTo(ex, y - 12); c.lineTo(ix, y - 12); c.quadraticCurveTo(ix + d * 3, y + h * 0.34, ex - d * 7, y + h * 0.58);
+      c.quadraticCurveTo(ex - d * 17, y + h * 0.82, ex - d * 20, y + h + 3); c.lineTo(ex + d * 2, y + h + 3); c.closePath(); c.fill();
+      c.fillStyle = '#ffc4d8';
+      c.beginPath(); c.moveTo(ex - d * 4, y - 12); c.quadraticCurveTo(ex - d * 10, y + h * 0.3, ex - d * 3, y + h * 0.57); c.lineTo(ex - d, y + h * 0.57); c.quadraticCurveTo(ex - d * 4, y + h * 0.25, ex, y - 12); c.closePath(); c.fill();
+      c.fillStyle = '#ffd34d'; G().rrect(ex - d * 9 - 6, y + h * 0.55, 13, 5, 2.5, c); c.fill();
+    }
   }
 
   function roundWindow(c, x, y, r, t, rainbow) {

@@ -297,33 +297,6 @@
     ctx.onFriend(b);
   }
 
-  // ── The friend parade: a new friend tags along behind the kitten for a
-  //    while (walking the kitten's own path), until the next cozy bench ──
-  function paradeStep(b, tp) {
-    b.t++;
-    b.visualMood = BB.lerp(b.visualMood == null ? b.mood : b.visualMood, b.mood, 0.12);
-    if (b.squish > 0) b.squish--;
-    if (b.rainbow > 0) b.rainbow--;
-    if (b.danceT > 0) b.danceT--;
-    if (b.landT > 0) b.landT--;
-    if (--b.blinkT <= 0) { b.blinkT = 80 + Math.random() * 160; b.blink = 1; }
-    b.blink = Math.max(0, b.blink - 0.2);
-    if (!tp) return;
-    const flyer = b.behavior === 'hover' || b.behavior === 'dangle';
-    const tx = tp.x, ty = flyer ? tp.y - 46 + Math.sin(b.t * 0.08) * 6 : tp.y - (LIFT[b.kind] || 9) * LOOK;
-    const startX = b.x, dx = tx - b.x;
-    if (Math.abs(dx) > 0.6) b.facing = dx > 0 ? 1 : -1;
-    b.x = BB.lerp(b.x, tx, 0.25);
-    b.y = BB.lerp(b.y, ty, flyer ? 0.15 : 0.35);
-    // happy little hops while walking along
-    if (!flyer && b.hop === 0 && b.hopV === 0 && Math.abs(dx) > 0.8 && b.t % 22 === 0) b.hopV = -2.4;
-    if (b.hopV || b.hop < 0) { b.hop += b.hopV; b.hopV += 0.3; if (b.hop >= 0) { b.hop = 0; b.hopV = 0; b.landT = 9; } }
-    if (b.t % 90 === 0) PT().heart(b.x, b.y - 16);
-    b.moving = Math.abs(b.x - startX) > 0.3;
-    b.stepT += Math.abs(b.x - startX) * 0.4;
-    b.lookAt = tx + (b.facing * 40);
-  }
-
   function draw(c, b, cam) {
     const x = b.x - cam.x, y = b.y - cam.y + (b.hop || 0);
     if (x < -120 || x > BB.G.W + 120 || y < -140 || y > BB.G.H + 120) return;
@@ -389,5 +362,5 @@
     return st;
   }
 
-  BB.Bugs = { create, animate, update, hit, draw, drawCached, paradeStep };
+  BB.Bugs = { create, animate, update, hit, draw, drawCached };
 })(window.BB);

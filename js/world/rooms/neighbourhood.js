@@ -20,7 +20,8 @@
   const garden = blank();
   // Keep the upper edge against the house closed; the open lower path
   // lines up exactly with the living-room floor (world row 14).
-  for (let y = 0; y < 26; y++) garden[y][0] = garden[y][1] = '#';
+  // The doorway through that wall is three tiles tall (rows 28-30).
+  for (let y = 0; y < 28; y++) garden[y][0] = garden[y][1] = '#';
   // Broad overlapping leaf steps leave room to turn and jump. The
   // three-tile opening above the last step gives the climb a clear exit.
   for (const [x, length] of [[3, 11], [17, 6], [25, 5]]) ledge(garden, 16, x, length);

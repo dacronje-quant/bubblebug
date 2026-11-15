@@ -109,6 +109,9 @@ function titleChoice(g) { g.BB.Main.set('title'); g.tick(20); g.BB.Title.choose(
   assert.deepEqual(plain(B.Save.data), expected);
   assert.equal(B.Settings.difficulty, 'hard');
   g.tick(1, ['Enter']); g.tick(120);
+  // (the opening story comes first: two presses skip it)
+  assert.equal(B.Main.name, 'intro');
+  g.tick(1, ['Enter']); g.tick(); g.tick(1, ['Enter']); g.tick(40);
   assert.equal(B.Main.name, 'play'); assert.equal(B.Play.room.id, 'hm');
   assert.equal(B.Play.save.rainbowUnlocked, false); assert.equal(B.Play.wardrobeTabs(), 5);
   assert.ok(B.Play.intro); assert.equal(B.Play.save.finale, false);

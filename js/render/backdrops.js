@@ -530,6 +530,52 @@
   }
 
   // ──── Live sky ────
+  // A friendly sun: a wide warm halo, slow soft rays fanning down across
+  // the sky, and a two-tone disc.
+  function sunDisc(c, x, y, r, col, t, glow, rays = 0.1) {
+    G.drawGlow(x, y, r * 6.4, col, glow, c);
+    if (rays > 0) {
+      c.save(); c.globalAlpha = rays; c.fillStyle = '#ffffff';
+      for (let i = 0; i < 7; i++) {
+        const a = 1.3 + i * 0.35 + Math.sin(t * 0.004 + i) * 0.03;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 1000, y + Math.sin(a) * 1000); c.lineTo(x + Math.cos(a + 0.12) * 1000, y + Math.sin(a + 0.12) * 1000); c.fill();
+      }
+      c.restore();
+    }
+    c.fillStyle = SUN_RIM[col] || (SUN_RIM[col] = BB.mix(col, '#ffffff', 0.25)); G.circle(x, y, r * 1.17, c); c.fill();
+    c.fillStyle = SUN_FACE[col] || (SUN_FACE[col] = BB.mix(col, '#ffffff', 0.78)); G.circle(x, y, r, c); c.fill();
+  }
+  const SUN_RIM = {}, SUN_FACE = {};
+  // Round, two-tone clouds that really drift across the sky (a little
+  // faster than the far hills, so the air feels alive).
+  function driftClouds(c, t, px, n, y0, top, under) {
+    const span = G.W + 400;
+    for (let i = 0; i < n; i++) {
+      const x = ((BB.hash(i, 11, 3) * span + t * (0.045 + BB.hash(i, 12, 3) * 0.05) + px * (2 + i)) % span + span) % span - 220;
+      const y = y0 + BB.hash(i, 13, 3) * 130, s = 0.5 + BB.hash(i, 14, 3) * 0.65;
+      cloud(c, x, y + 7 * s, s, under); cloud(c, x, y, s, top);
+    }
+  }
+  // A moon with a soft double halo.
+  function moonGlow(c, x, y, r, col) {
+    G.drawGlow(x, y, r * 4.2, col, 0.5, c);
+    c.strokeStyle = BB.rgba(col, 0.16); c.lineWidth = 3;
+    G.circle(x, y, r * 1.9, c); c.stroke();
+    G.circle(x, y, r * 2.7, c); c.stroke();
+  }
+  // Now and then a shooting star slips across a night sky.
+  function shootingStar(c, t, every, seed) {
+    const n = Math.floor(t / every), ph = t - n * every;
+    if (ph >= 46) return;
+    const sx = 120 + BB.hash(n, seed, 1) * (G.W - 380) + ph * 10, sy = 40 + BB.hash(n, seed, 2) * 110 + ph * 3.6;
+    const g = c.createLinearGradient(sx, sy, sx - 90, sy - 32);
+    g.addColorStop(0, `rgba(255,250,225,${0.95 * (1 - ph / 46)})`); g.addColorStop(1, 'rgba(255,250,225,0)');
+    c.save(); c.strokeStyle = g; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx - 90, sy - 32); c.stroke();
+    c.fillStyle = `rgba(255,255,255,${1 - ph / 46})`; G.twinkle(sx, sy, 5, c); c.fill();
+    c.restore();
+  }
+
   function drawSky(c, zone, cam, t) {
     const Z = BB.ZONES[zone];
     const g = c.createLinearGradient(0, 0, 0, G.H);
@@ -538,21 +584,17 @@
     const px = -cam.x * 0.02;
     if (Z.key === 'gardens' || Z.key === 'clouds') {
       const sx = 760 + (px % 60), sy = 90;
-      G.drawGlow(sx, sy, 220, '#fff4c2', 0.7, c);
-      c.fillStyle = '#fffbe6'; G.circle(sx, sy, 34, c); c.fill();
-      c.save(); c.globalAlpha = 0.12; c.fillStyle = '#ffffff';
-      for (let i = 0; i < 7; i++) {
-        const a = -0.3 + i * 0.35 + Math.sin(t * 0.004 + i) * 0.03;
-        c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(a + 1.6) * 900, sy + Math.sin(a + 1.6) * 900); c.lineTo(sx + Math.cos(a + 1.72) * 900, sy + Math.sin(a + 1.72) * 900); c.fill();
-      }
-      c.restore();
+      sunDisc(c, sx, sy, 34, '#fff4c2', t, 0.72, 0.12);
+      if (Z.key === 'gardens') driftClouds(c, t, px, 4, 36, '#ffffff', '#d3e8fb');
+      else driftClouds(c, t, px, 5, 30, '#fffafd', '#e6d6f6');
     } else if (Z.key === 'meadow') {
       for (let i = 0; i < 60; i++) {
         const x = (BB.hash(i, 1, 1) * G.W + px * (i % 3)) % G.W, y = BB.hash(i, 2, 1) * G.H * 0.6;
         c.fillStyle = `rgba(255,255,255,${0.3 + 0.5 * Math.abs(Math.sin(t * 0.03 + i))})`;
         G.twinkle(x < 0 ? x + G.W : x, y, 1.5 + BB.hash(i, 3, 1) * 2, c); c.fill();
       }
-      G.drawGlow(180, 100, 120, '#e6ddff', 0.5, c);
+      shootingStar(c, t, 540, 3);
+      moonGlow(c, 180, 100, 30, '#e6ddff');
       c.fillStyle = '#f6f0ff'; G.circle(180, 100, 30, c); c.fill();
       c.fillStyle = Z.sky[0]; G.circle(193, 92, 26, c); c.fill();
     } else if (Z.key === 'caves') {
@@ -568,8 +610,8 @@
       for (let i = 0; i < 5; i++) { cloud(c, ((i * 260 + px * 4 + t * 0.1) % (G.W + 300)) - 150, 50 + i * 18, 2.2, 'rgba(220,230,240,0.18)'); }
     } else if (Z.key === 'lagoon') {
       const sx = 820 + (px % 60), sy = 100;
-      G.drawGlow(sx, sy, 200, '#fff4c2', 0.7, c);
-      c.fillStyle = '#fffbe6'; G.circle(sx, sy, 32, c); c.fill();
+      sunDisc(c, sx, sy, 32, '#fff4c2', t, 0.72, 0.1);
+      driftClouds(c, t, px, 3, 40, '#ffffff', '#cdeff2');
       // two lazy seagulls
       c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 3; c.lineCap = 'round';
       for (let i = 0; i < 2; i++) {
@@ -579,8 +621,7 @@
     } else if (Z.key === 'dunes') {
       // a huge, low, friendly sun
       const sx = 300 + (px % 40), sy = 170;
-      G.drawGlow(sx, sy, 320, '#ffe0a0', 0.8, c);
-      c.fillStyle = '#fff4d0'; G.circle(sx, sy, 60, c); c.fill();
+      sunDisc(c, sx, sy, 60, '#ffe0a0', t, 0.8, 0.07);
     } else if (Z.key === 'frost') {
       // a soft aurora
       c.save(); c.globalAlpha = 0.28;
@@ -593,8 +634,8 @@
       c.restore();
     } else if (Z.key === 'autumn') {
       const sx = 860 + (px % 60), sy = 130;
-      G.drawGlow(sx, sy, 240, '#ffd08a', 0.6, c);
-      c.fillStyle = '#fff0d0'; G.circle(sx, sy, 38, c); c.fill();
+      sunDisc(c, sx, sy, 38, '#ffd08a', t, 0.62, 0.1);
+      driftClouds(c, t, px, 3, 40, '#fff3e2', '#f3cfa6');
     } else if (Z.key === 'springs' || Z.key === 'starlight') {
       const n = Z.key === 'starlight' ? 110 : 50;
       for (let i = 0; i < n; i++) {
@@ -604,7 +645,8 @@
       }
       if (Z.key === 'springs') {
         // a big round moon
-        G.drawGlow(240, 120, 180, '#fff0d8', 0.55, c);
+        shootingStar(c, t, 620, 5);
+        moonGlow(c, 240, 120, 44, '#fff0d8');
         c.fillStyle = '#fff6e6'; G.circle(240, 120, 44, c); c.fill();
         c.fillStyle = 'rgba(230,210,200,0.6)'; G.circle(226, 110, 8, c); c.fill(); G.circle(256, 132, 6, c); c.fill();
       } else {

@@ -9,13 +9,13 @@
   const C = BB.CFG;
   const G = BB.G;
 
-  const SCENES = { title: BB.Title, select: BB.Select, play: BB.Play, pause: BB.Pause };
+  const SCENES = { title: BB.Title, select: BB.Select, intro: BB.Intro, play: BB.Play, pause: BB.Pause };
 
   const Main = BB.Main = {
     scene: null, name: '',
     fade: 0, fadeDir: 0, next: null,
 
-    // go('play', opts) — fade through a soft lilac; pause/resume are instant
+    // go('play', opts) — through a soft lilac iris; pause/resume are instant
     go(name, opts) {
       BB.Voice.stop();
       if (name === 'pause') { this.set('pause'); return; }
@@ -71,9 +71,20 @@
       c.save();
       this.scene.draw(c);
       c.restore();
-      if (this.fade > 0) {
-        c.fillStyle = `rgba(40,24,70,${this.fade})`;
-        c.fillRect(0, 0, G.W, G.H);
+      if (this.fade > 0) this.drawFade(c, BB.clamp(this.fade, 0, 1));
+    },
+
+    // Scenes change through a soft lilac iris: it closes on the middle of
+    // the picture while the picture dims, then opens on the next one.
+    drawFade(c, f) {
+      const k = BB.easeInOut(f), r = (Math.hypot(G.W, G.H) / 2 + 24) * (1 - k);
+      c.fillStyle = `rgba(40,24,70,${0.55 * f})`;
+      c.fillRect(0, 0, G.W, G.H);
+      c.fillStyle = 'rgb(40,24,70)';
+      c.beginPath(); c.rect(0, 0, G.W, G.H); c.arc(G.W / 2, G.H / 2, r, 0, Math.PI * 2, true); c.fill();
+      if (r > 4) {
+        c.strokeStyle = `rgba(216,184,255,${0.7 * f})`; c.lineWidth = 5;
+        c.beginPath(); c.arc(G.W / 2, G.H / 2, r, 0, Math.PI * 2); c.stroke();
       }
     },
   };
@@ -172,6 +183,9 @@
     // just after Rainbow's rescue (her family is lost). demo=rewards
     // seeds a save-free preview so a grown-up can try the optional extras.
     const h = location.hash;
+    // #intro (or #intro=phoebe) plays the opening story straight away
+    const story = /(?:^#|&)intro(?:=(\w+))?(?:&|$)/.exec(h);
+    if (story) Main.set('intro', { cat: story[1], replay: true });
     const m = /play=(\w+)/.exec(h);
     if (m) {
       const room = /room=(\w+)/.exec(h), all = /ab=all/.test(h);

@@ -25,6 +25,12 @@
   const Cam = () => BB.Camera;
   const FX = BB.FX;
   const NO_INPUT = { left: false, right: false, jump: false, jumpPressed: false, bubblePressed: false };
+  // Where a zone's sun or moon sits on screen: [x, y, reach, colour, strength].
+  // (Only the dusky and night-time zones: bright skies would just wash out.)
+  const SKYLIGHT = {
+    autumn: [860, 130, 520, '#ffd08a', 0.12], frost: [480, 60, 600, '#9fe0f0', 0.08],
+    meadow: [180, 100, 460, '#e6ddff', 0.16], springs: [240, 120, 480, '#fff0d8', 0.16], starlight: [900, 140, 460, '#c8a0ff', 0.14],
+  };
 
   BB.Play = {
     save: null, pl: null, room: null, prevRoom: null,
@@ -144,7 +150,7 @@
       this.pendingCP = false;
       this.lantern = null;
       this.iris = { t: 0, close: false };
-      this.followers = []; this.trail = []; this.parade = [];
+      this.followers = []; this.trail = [];
       this.pl2 = null; BB.Input.endSplit(); this.joinWanted = false;
       this.powerShow = 260; this.powerFlash = {}; this.starFly = [];
       this.timers = []; this.orbs = []; this.hopHome = []; this.healFx = [];
@@ -174,7 +180,6 @@
     enterZone(z) {
       if (z === this.lastZone) return;
       this.lastZone = z;
-      if (this.parade) this.paradeAllHome();
       if (z !== BB.HOME_ZONE && this.save) {
         this.save.lastZone = z; // (its door sparkles at home)
         if (this.save.newDoor === z) delete this.save.newDoor;
@@ -292,7 +297,6 @@
       Cam().snap(r, b);
       this.trail = [{ x: b.x + b.w / 2, y: b.y + b.h }];
       for (const f of this.followers) { f.x = b.x + b.w / 2 - b.facing * 20; f.feetY = b.y + b.h; f.y = f.type === 'key' ? b.y - 20 : f.feetY; }
-      for (const f of this.parade) { f.x = b.x + b.w / 2 - b.facing * 40; f.y = b.y; }
       this.snapP2();
       this.checkpoint = { x: b.x, y: b.y };
       this.pendingCP = false;
@@ -604,7 +608,6 @@
       for (const th of this.ents[r.id].things) if (th.food) BB.Food.regrow(th, true);
       this.trail = [{ x: b.x + b.w / 2, y: b.y + b.h }];
       for (const f of this.followers) { f.x = b.x + b.w / 2 - b.facing * 20; f.feetY = b.y + b.h; f.y = f.type === 'key' ? b.y - 20 : f.feetY; }
-      for (const f of this.parade) { f.x = b.x + b.w / 2 - b.facing * 40; f.y = b.y; }
       this.snapP2();
       this.iris = { t: 0, close: false };
       S().respawn();
@@ -662,36 +665,6 @@
       PT().ring(lock.x, lock.y - 27, '#fff4c2', 24);
       this.shake(3);
       this.tryOpen(W().byId[lock.room]);
-    },
-
-    // ──── The friend parade ────
-    // A new friend stays in its room's list (the garden reads those), but
-    // walks behind the kitten instead of wandering, until a bench or a new zone.
-    joinParade(b) {
-      if (b.king || b.parade || !this.ents[b.room] || !this.ents[b.room].bugs.includes(b)) return;
-      b.parade = { homeX: b.homeX, homeY: b.homeY, y: b.y };
-      this.parade.push(b);
-      if (this.parade.length > 3) this.paradeHome(this.parade[0], true);
-    },
-
-    // a parade friend waves goodbye and hops back home
-    paradeHome(b, quiet) {
-      const i = this.parade.indexOf(b);
-      if (i < 0) return;
-      this.parade.splice(i, 1);
-      for (let k = 0; k < 5; k++) PT().heart(b.x + (Math.random() - 0.5) * 24, b.y - 10 - Math.random() * 20);
-      PT().burst('spark', b.x, b.y, 8, { color: '#ffffff', speed: 2, life: 26 });
-      if (!quiet) S().peep();
-      const h = b.parade;
-      b.x = h.homeX; b.y = h.y; b.homeX = h.homeX; b.homeY = h.homeY; b.hop = 0; b.hopV = 0;
-      delete b.parade;
-    },
-
-    paradeAllHome() { for (const b of this.parade.slice()) this.paradeHome(b, true); },
-
-    updateParade() {
-      const n0 = this.followers.length;
-      this.parade.forEach((b, i) => BB.Bugs.paradeStep(b, this.trailPoint((n0 + i + 1) * 13 + 6)));
     },
 
     trailPoint(n) {
@@ -810,7 +783,6 @@
         },
         onFriend(b) {
           self.save.friends[b.key] = b.kind;
-          self.later(1, () => self.joinParade(b));
           if (self.save.residents[b.kind]) self.refreshHomeVisitors();
           self.joy = 1;
           self.pl.happyT = 60;
@@ -820,8 +792,6 @@
         },
         onBench(th, sleeping) {
           const b = self.pl.body;
-          // parade friends wave goodbye here and head home
-          if (self.parade.length) { S().peep(); self.parade.slice().forEach((f, i) => self.later(10 + i * 12, () => self.paradeHome(f, true))); }
           self.save.bench = { x: th.x - b.w / 2, y: th.y - b.h };
           b.lastSafe.x = th.x - b.w / 2; b.lastSafe.y = th.y - b.h;
           self.setCheckpoint(th.x - b.w / 2, th.y - b.h, true);
@@ -1221,11 +1191,10 @@
         const e = this.ents[room.id];
         for (const th of e.things) BB.Things.update(th, ctx);
         e.things = e.things.filter(th => !th.dead);
-        for (const bug of e.bugs) { if (bug.parade) continue; bug.lookAt = b.x; BB.Bugs.update(bug, ctx); }
+        for (const bug of e.bugs) { bug.lookAt = b.x; BB.Bugs.update(bug, ctx); }
         for (const bs of e.bosses) BB.Bosses.update(bs, ctx);
       }
       for (const f of this.followers.slice()) BB.Things.update(f, ctx);
-      this.updateParade();
       BB.Bosses.updateHazards(ctx);
       BB.Food.updateDrops(ctx);
       this.updateMirror();
@@ -1242,7 +1211,7 @@
       // ── bubbles ──
       const targets = [];
       for (const room of near) for (const bug of this.ents[room.id].bugs) {
-        if (bug.state === 'bubbled' || bug.parade) continue;
+        if (bug.state === 'bubbled') continue;
         targets.push({ x: bug.x, y: bug.y, r: bug.r, homing: bug.state === 'gloomy', hit: () => BB.Bugs.hit(bug, ctx) });
       }
       for (const visitor of this.homeVisitors) if (visitor.room === this.room.id) targets.push({ x: visitor.x, y: visitor.y + visitor.hop, r: visitor.r, hit: () => this.petHomeVisitor(visitor) });
@@ -1458,7 +1427,7 @@
         const e = this.ents[r.id];
         for (const th of e.things) if (th.type === 'elder') BB.Things.draw(c, th, cam, ctx);
         for (const bs of e.bosses) BB.Bosses.draw(c, bs, cam, t);
-        for (const bug of e.bugs) if (!bug.parade) BB.Bugs.draw(c, bug, cam);
+        for (const bug of e.bugs) BB.Bugs.draw(c, bug, cam);
       }
       BB.Magic.draw(c, visible, cam, t);
       this.drawHomeVisitors(c, cam, visible);
@@ -1467,7 +1436,6 @@
       for (const r of visible) this.drawJourney(c, r, cam, t);
       for (const h of this.hopHome) this.drawHopHome(c, h, cam);
       for (const f of this.followers) BB.Things.draw(c, f, cam, ctx);
-      for (const f of this.parade) BB.Bugs.draw(c, f, cam);
       BB.Food.drawDrops(c, cam);
 
       if (this.pl2) {
@@ -1522,6 +1490,7 @@
       BB.Lighting.render(c, dk);
 
       PT().ambientDraw(c, t);
+      this.drawSkylight(c, room);
       this.drawVignette(c);
       if (this.mood <= 1 && !this.party) {
         // feeling low: a soft blue hush around the edges
@@ -1694,6 +1663,16 @@
           BB.Lighting.add(tx * T + T - cam.x, ty * T + 4 - cam.y, 56, '#cfe0ff', 0.32 + Math.sin(t * 0.04 + tx) * 0.06);
         }
       }
+    },
+
+    // The zone's sun or moon lends the whole picture a soft wash of its
+    // light, from its corner of the sky.
+    drawSkylight(c, room) {
+      const L = SKYLIGHT[BB.ZONES[room.zone].key];
+      if (!L) return;
+      c.globalCompositeOperation = 'lighter';
+      G().drawGlow(L[0], L[1], L[2], L[3], L[4], c);
+      c.globalCompositeOperation = 'source-over';
     },
 
     drawVignette(c) {

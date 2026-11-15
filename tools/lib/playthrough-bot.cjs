@@ -441,6 +441,8 @@ function runAdventure(game, options = {}) {
     if (B.Main.name !== 'play') {
       // Start through the ordinary title and selection scenes.
       wait(35); step(['Enter']); wait(35); step(['Enter']); wait(80);
+      // (skip the opening story: the first press shows the skip button)
+      for (let i = 0; i < 6 && B.Main.name === 'intro'; i++) { step(['Enter']); step([]); wait(20); }
     }
     for (; report.ticks < maxTicks; loops++) {
       if (P.intro) { wait(80, ['ArrowRight']); continue; }

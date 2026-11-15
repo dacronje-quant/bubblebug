@@ -47,6 +47,10 @@ Touch buttons appear automatically on tablets and touchscreens.
 
 On tablets and phones, *Add to Home Screen* (when the game is served online) installs it as a full-screen app called **Bubble Paws**, with the same icon as the Windows launcher.
 
+### The opening story
+
+A new adventure begins with a short picture story (about 45 seconds) that plays by itself: the sunny Rainbow Kingdom, the kitten's family in the garden, a nap, the gloom cloud that makes everyone sad and sends them wandering off, and one little ladybug of hope at the window. Then the kitten wakes up at home and the game begins. One press or tap shows a skip button; a second press (or a tap on the button) skips, so a stray press never loses the story. The **storybook button** in the corner of the title screen plays it again any time without touching the saved adventure, and `index.html#intro` (or `#intro=phoebe`) opens straight on it. The captions are ready for narration: recordings named `intro_1` … `intro_7` are played with each picture if they exist.
+
 ### Title screen: Continue or New Game
 
 The title screen has two big picture buttons:
@@ -69,7 +73,7 @@ Both kittens are painted from photos of two real cats:
 
 Both move the same way. They differ in voice (a synthesized *mew*), idle habits and bubble style.
 
-Find all twelve family cats to open the small rainbow door inside the left side of home. Beyond it is a grand, gloomy courtyard and a majestic doorway into the Rainbow Garden maze. Rescue **Rainbow**, a magical kitten with a flowing rainbow tail, a rainbow mane and a golden unicorn horn. Choose any of the three as your playable kitten, then change again at the mirror. Your adventure progress and outfits carry over. Rainbow then asks for help: her own family is lost too (see *Rainbow's family* below). Nothing is reset for this.
+Find all twelve family cats to open the rainbow door in the left wall of home. Beyond it is a grand, gloomy courtyard and a majestic doorway into the Rainbow Garden maze. Rescue **Rainbow**, a magical kitten with a flowing rainbow tail, a rainbow mane and a golden unicorn horn. Choose any of the three as your playable kitten, then change again at the mirror. Your adventure progress and outfits carry over. Rainbow then asks for help: her own family is lost too (see *Rainbow's family* below). Nothing is reset for this.
 
 ## 🗺 The Rainbow Kingdom
 
@@ -165,7 +169,7 @@ The adventure starts at home, and nobody's there. The kitten wakes on its bed, s
 - **Cat flaps.** Every zone has two cat flaps: one near its start (in Sparkle Gardens it's the garden gate) and one in its boss arena, by the way on. The boss's flap stays shut (grey, with a vine across it) until that boss is happy again.
 - **Cheering up a boss opens the next door.** The moment a boss is happy, the Cat House door to the next zone opens by itself, and glows with a bouncing arrow until you've been through it. Walk past a flap and that zone's door lights up at home; stand in it for a moment (a golden paw ring fills up) and you pop home beside that door. The upstairs doors return you to the furthest flap reached in their zone. Sparkle Gardens' front door is the physical garden route, so that zone is reached by walking outside.
 - **The door hall.** Each zone's door is dressed as its zone: painted in its colours, trimmed with its flowers, crystals, honey, shells, icicles, leaves, lanterns or stars, with a round window onto its sky and its big emblem on a sign on top. Doors to zones you haven't reached yet are grey and shut. The door to the zone you were in last glows, sparkles and has a bouncing arrow over it.
-- **The front door** opens straight onto the Front Garden at the right of the living room. Keep walking east through the pond and roots to reach Sparkle Gardens. At the left of the living room is the optional Pawprint Maze.
+- **The front door** is a wide arched doorway through the house wall at the right of the living room, with its door swung open onto the Front Garden. Keep walking east through the pond and roots to reach Sparkle Gardens. At the left of the living room is the optional Pawprint Maze.
 - **Family come home.** Each family member you find hops off home. Their frame on the family wall fills in with their face, and next time you're home they're napping on their own cushion (and wake up for a cuddle when you come close). Your own Mama waits by the front door.
 - **The homecoming party.** Float home down the Starfall Shaft and the party starts in the living room. Only the family you actually found come: they dance in a ring around your kitten (the grannies sway, the babies bounce). Every friend you made floats in on a little cloud, and every boss you cheered up waves from the landing upstairs. Then a big card fills in the family frames one by one and shows how many you found, like **9 / 12**. Find all twelve and the card turns rainbow, with extra fireworks. Afterwards you can keep playing and go back out for anyone you missed.
 - **Rainbow beams.** Rainbow doesn't blow bubbles: she sweeps a paw forward and casts a flowing seven-colour rainbow with a star at its tip, which blooms into a little rainbow where it lands. After her rescue, **Rainbow beams** is also a choice in the mirror's Bubbles tab, and Marshmallow and Phoebe cast them from their paws too. Each kitten keeps her own bubble choice. A beam cheers a sad boss right up in one go, even mid-attack: every gloom cloud pops at once and the way on opens as usual.
@@ -256,8 +260,6 @@ Marshmallow's family are Birmans and Siamese-pointed cats in cream, lilac and ch
 Bunnies and frogs hop, birds, bats, owls and bees flutter, fish and jellyfish swim, spiders dangle on silk, and everyone else waddles. Every friend you make comes to the rainbow party.
 
 **Hop on their heads!** Jumping onto a critter bounces your kitten up high (higher if you hold jump), and your air powers recharge. A gloomy critter lets out a droopy little "awww"… but it never makes your kitten sadder: every hop cheers it up a little, just like a bubble, and three hops make a friend. Friends squeal a happy "wheee!" and send hearts. Bubble a friend and they giggle and blow a few bubbles back at you.
-
-**The friend parade.** A new friend hops along behind your kitten for a while, following its exact path (up to three at once). At the next cozy bench they wave goodbye and hop home, and they head home when you move on to a new zone too.
 
 **The sticker book** (pause → the purple book) has a page for every zone: a sticker for each kind of critter that lives there (in colour once you've made friends with one), the zone's boss and its hidden toy. Flip pages with ◀ ▶ or the arrows, close it with ✕.
 
@@ -424,7 +426,7 @@ js/entities/            player · bubbles · bugs (all gloomy critters) · bosse
                         wardrobe (boss presents and extra clothes) · cosmetics (bubble and trail styles)
                         links (cat flaps, Cat House doors, the Rainbow Lift) · things (sparkles, benches, elders, the Starfall float…)
                         magic (bubble blooms, peekaboo bushes)
-js/scenes/              title (Continue / New Game) · select · play (suns, save points, travel, bosses, party)
+js/scenes/              title (Continue / New Game, storybook) · select · intro (the opening story) · play (suns, save points, travel, bosses, party)
                         play-home (mirror, presents, toys, visitors) · play-garden (invitations and fountain)
                         play-garden-fun (ball, bubbles, dancing) · play-journey (rainbow door and confirmed replay)
                         play-maze (hedge labyrinth and kitten rescue) · play-rainbow (Rainbow's family and nest)
@@ -448,6 +450,7 @@ node tools/test-neighbourhood.js       # real scene/physics, migration, routes, 
 node tools/test-rewards.js             # milestones, held inputs, reload, fountain and Easy regressions
 node tools/test-maze.js                # entire maze graph, twelve-cat door, character changes and reload
 node tools/test-journey.js             # hidden glasses, migration and three rescue/cloud/full-reset cycles
+node tools/test-intro.js               # the opening story: plays through, two-press skip, storybook replay, save untouched
 node tools/test-reset.js               # both reset menus, retained progress, full erase, reload and preview protection
 node tools/test-reset-browser.js       # both choices on desktop/tablet/phone (needs Playwright)
 node tools/test-rainbow-family.js      # Rainbow's family after the rescue, all six happy mazes and the Cloud Maze solved by keys, one map

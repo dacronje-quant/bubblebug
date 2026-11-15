@@ -8,7 +8,7 @@ const { sourceFingerprint, runChild, runPool, matchingCache } = require('./lib/p
 const { jumpEdges, shiftJump } = require('./lib/input-variations.cjs');
 const { readRoute } = require('./lib/recorded-route.cjs');
 const ROOT = path.resolve(__dirname, '..');
-const SUITES = ['test-playability-harness.js', 'test-playability-runner.js', 'test-recorded-route.js', 'test-planner-physics.js', 'test-maze-graph.js', 'test-world-search.js', 'test-skill-controls.js',
+const SUITES = ['test-playability-harness.js', 'test-playability-runner.js', 'test-intro.js', 'test-recorded-route.js', 'test-planner-physics.js', 'test-maze-graph.js', 'test-world-search.js', 'test-skill-controls.js',
   'test-climbs.js', 'test-room-glides.js', 'test-render-motion.js', 'test-render-random.js', 'test-journey.js', 'test-reset.js', 'test-maze.js', 'test-rainbow-family.js',
   'test-finale.js', 'test-finds.js', 'test-wardrobe.js', 'test-rewards.js', 'test-interactions.js', 'test-difficulty.js',
   'test-garden.js', 'test-garden-route.js', 'test-playability-menus.js', 'test-room-boundaries.js', 'test-solid-terrain.js'];

@@ -122,6 +122,12 @@
       melody: line(`G5 . E5 . G5 . C6 .   A5 . E5 . A5 . C6 .   F5 . A5 . C6 . A5 .   G5 . D5 . B4 . . .
                     E5 . G5 . C6 . E6 .   C6 . A5 . E5 . A5 .   F5 . E5 . D5 . F5 .   E5 . . . . . . .`),
     },
+    gloom: { // the opening story's rainy-day tune: slow and sighing, never scary
+      bpm: 62, lead: 'piano', arp: 'harp', perc: 'drop', padBright: 520,
+      chords: ['A2 E3 C4', 'F2 C3 A3', 'D3 A3 F4', 'E3 B3 G4', 'A2 E3 C4', 'F2 C3 A3', 'D3 F3 A3', 'E3 G#3 B3'].map(chord),
+      melody: line(`E5 . . D5 C5 . . .   A4 . . C5 . . . .   F5 . . E5 D5 . . .   B4 . . . . . . .
+                    E5 . . D5 C5 . A4 .   C5 . . A4 . . . .   D5 . . C5 A4 . . .   B4 . . . . . . .`),
+    },
     party: {
       bpm: 124, lead: 'musicbox', arp: 'marimba', perc: 'shaker', padBright: 1800,
       chords: ['C3 E3 G3', 'F3 A3 C4', 'A2 C3 E3', 'G2 B2 D3', 'C3 E3 G3', 'F3 A3 C4', 'G2 B2 D3', 'C3 E3 G3'].map(chord),

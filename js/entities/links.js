@@ -286,6 +286,63 @@
     },
   };
 
+  // The front door: a wide arched doorway right through the house wall
+  // (four tiles thick, three tall), its door swung open onto the garden.
+  // Until the first trip out it glows, with rays and a bouncing arrow.
+  function frontArch(c, x, y, t, glow, save) {
+    const hw = 2 * T, top = y - 3 * T;
+    const arch = (inset, r) => {
+      c.beginPath(); c.moveTo(x - hw + inset, y); c.lineTo(x - hw + inset, top + inset + r);
+      c.quadraticCurveTo(x - hw + inset, top + inset, x - hw + inset + r, top + inset);
+      c.lineTo(x + hw - inset - r, top + inset);
+      c.quadraticCurveTo(x + hw - inset, top + inset, x + hw - inset, top + inset + r);
+      c.lineTo(x + hw - inset, y); c.closePath();
+    };
+    if (glow) {
+      c.save(); c.globalAlpha = 0.25 + 0.1 * Math.sin(t * 0.08);
+      c.fillStyle = '#fff2b0';
+      for (let i = 0; i < 9; i++) {
+        const an = -Math.PI / 2 + (i - 4) * 0.28 + Math.sin(t * 0.01) * 0.05;
+        c.beginPath(); c.moveTo(x, y - 44); c.lineTo(x + Math.cos(an - 0.07) * 200, y - 44 + Math.sin(an - 0.07) * 200); c.lineTo(x + Math.cos(an + 0.07) * 200, y - 44 + Math.sin(an + 0.07) * 200); c.closePath(); c.fill();
+      }
+      c.restore();
+      G().drawGlow(x, y - 44, 160, '#fff2b0', 0.6 + Math.sin(t * 0.1) * 0.25, c);
+    }
+    c.save();
+    // the timber frame, hugging the opening in the wall
+    c.fillStyle = '#8a4e2c'; c.strokeStyle = '#4a2a14'; c.lineWidth = 3;
+    arch(-7, 26); c.fill(); c.stroke();
+    // through the doorway: the sunny garden
+    arch(6, 30); c.save(); c.clip();
+    const sky = c.createLinearGradient(0, top, 0, y);
+    sky.addColorStop(0, '#bfe9ff'); sky.addColorStop(0.7, '#fff7cf'); sky.addColorStop(1, '#fff1b8');
+    c.fillStyle = sky; c.fillRect(x - hw, top, hw * 2, 3 * T);
+    c.fillStyle = '#fff4b0'; G().circle(x + 30, top + 30, 11, c); c.fill();
+    G().drawGlow(x + 30, top + 30, 30, '#fffbe0', 0.7, c);
+    c.fillStyle = '#a9dc8a'; G().ellipse(x + 34, y + 4, 62, 30, 0, c); c.fill();
+    c.fillStyle = '#8fd07a'; G().ellipse(x - 30, y + 8, 50, 24, 0, c); c.fill();
+    // the door itself, swung open against the inside of the frame
+    c.fillStyle = '#c96a4a'; c.strokeStyle = '#7a3f26'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(x - hw + 6, top + 4); c.lineTo(x - hw + 34, top + 16); c.lineTo(x - hw + 34, y); c.lineTo(x - hw + 6, y); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#e0866a'; c.beginPath(); c.moveTo(x - hw + 11, top + 16); c.lineTo(x - hw + 29, top + 23); c.lineTo(x - hw + 29, y - 44); c.lineTo(x - hw + 11, y - 44); c.closePath(); c.fill();
+    c.fillStyle = '#a9583a'; G().rrect(x - hw + 12, y - 20, 16, 15, 5, c); c.fill();   // (its cat flap)
+    c.fillStyle = '#ffd84a'; G().circle(x - hw + 28, y - 36, 2.6, c); c.fill();
+    c.restore();
+    c.strokeStyle = '#ffe9b0'; c.lineWidth = 2.5; arch(6, 30); c.stroke();
+    // a heart keystone over the door and a welcome mat under it
+    c.fillStyle = '#fff8ef'; c.strokeStyle = '#4a2a14'; c.lineWidth = 2; G().circle(x, top - 5, 12, c); c.fill(); c.stroke();
+    c.fillStyle = '#ff8fb4'; G().heart(x, top - 5, 6, c); c.fill();
+    c.fillStyle = '#f6a9c4'; G().rrect(x - 30, y - 4, 60, 5, 2.5, c); c.fill();
+    c.fillStyle = '#fff4e6'; for (let i = -2; i <= 2; i++) c.fillRect(x + i * 11 - 2, y - 4, 4, 5);
+    c.restore();
+    // this way out
+    c.strokeStyle = glow ? '#ffb53a' : 'rgba(255,255,255,0.85)'; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round';
+    const ax = x + 2 + (glow ? Math.sin(t * 0.12) * 4 : 0);
+    c.beginPath(); c.moveTo(ax, y - 40); c.lineTo(ax + 26, y - 40);
+    c.moveTo(ax + 17, y - 49); c.lineTo(ax + 26, y - 40); c.lineTo(ax + 17, y - 31); c.stroke();
+    if (glow) arrow(c, x, y - 136, t);
+  }
+
   function zoneDoor(c, th, x, y, t, ok, recent) {
     const Z = BB.ZONES[th.zone], w = 40, h = 66;
     c.save(); c.translate(x, y);
@@ -373,7 +430,8 @@
       }
     } else if (th.type === 'door') {
       const ok = unlocked(th, save);
-      if (th.front) {
+      if (th.front && th.walkOut) frontArch(c, x + T / 2, y, t, !save.leftHome && th.hold <= 0, save);
+      else if (th.front) {
         // the big front door, glowing until you've gone out once
         const glow = !save.leftHome;
         if (glow) {
@@ -401,14 +459,6 @@
         // a little cat flap at the bottom
         c.fillStyle = '#a9583a'; G().rrect(x - 9, y - 18, 18, 16, 6, c); c.fill();
         if (!save.leftHome && th.hold <= 0) arrow(c, x, y - 128, t);
-        if (th.walkOut) {
-          // A bright open doorway and paw prints point through the wall.
-          c.fillStyle = 'rgba(255,246,196,0.8)';
-          G().rrect(x - 18, y - 70, 36, 70, 16, c); c.fill();
-          c.strokeStyle = '#fff4b0'; c.lineWidth = 4; c.lineCap = 'round';
-          c.beginPath(); c.moveTo(x + 22, y - 32); c.lineTo(x + 46, y - 32);
-          c.moveTo(x + 38, y - 40); c.lineTo(x + 46, y - 32); c.lineTo(x + 38, y - 24); c.stroke();
-        }
       } else zoneDoor(c, th, x, y, t, ok, save.newDoor != null ? save.newDoor === th.zone : save.lastZone === th.zone);
       const ry = y - (th.front ? 96 : 150);
       if (ok && th.hold <= 0 && !th.walkOut && !used(th, save) && kittenNear(th, ctx, 70)) hintRing(c, x, ry, t);

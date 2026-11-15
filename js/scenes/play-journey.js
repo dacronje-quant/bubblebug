@@ -66,7 +66,7 @@
     c.fillStyle = '#fff8ef'; c.strokeStyle = '#d6bddc'; c.lineWidth = 2;
     G().rrect(x - 75, y - 218, 150, 62, 16, c); c.fill(); c.stroke();
     family.forEach((id, i) => BB.Home.faceOf(c, id, x - 55 + i % 6 * 22, y - 202 + Math.floor(i / 6) * 24, 0.9, !!save.family[id]));
-    G().text(found + ' / 12', x, y - 231, 16, '#786080', null, 'center', c);
+    G().text(found + ' / 12', x, y - 231, 16, '#fff8ef', '#5a4060', 'center', c);
     c.restore();
   }
 
@@ -240,7 +240,7 @@
       }
     },
     drawJourney(c, room, cam, t) {
-      if (room.def.home) { rainbowDoor(c, (room.x + 2.5) * T - cam.x, (room.y + 32) * T - cam.y, this.save, t); return; }
+      if (room.def.home) { rainbowDoor(c, (room.x + 0.5) * T - cam.x, (room.y + 32) * T - cam.y, this.save, t); return; }
       if (room.id !== 'nm') return;
       if (!BB.GardenMaze.available(this.save)) return;
       grandGarden(c, room, cam, this.save, t);

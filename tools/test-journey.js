@@ -100,6 +100,9 @@ function cycles(g) {
     assert.equal(B.Save.data.rainbowUnlocked, false); assert.equal(B.Save.data.mazeSolved, false);
     assert.deepEqual(plain(B.Save.data.outfits), {}); assert.deepEqual(plain(B.Save.data.purchases), {});
     tick(1, ['Enter']); tick(130);
+    // the opening story plays for the new kitten: two presses skip it
+    assert.equal(B.Main.name, 'intro'); assert.equal(B.Intro.cat, 'marshmallow');
+    tick(1, ['Enter']); tick(); tick(1, ['Enter']); tick(40);
     save = B.Play.save;
     assert.equal(B.Main.name, 'play'); assert.equal(B.Save.data, save);
     assert.equal(save.replayCount, 0); assert.equal(save.cat, 'marshmallow'); assert.equal(B.Play.pl.cat, 'marshmallow');

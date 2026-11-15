@@ -86,12 +86,14 @@
       c.fillStyle = '#fff8ef'; G().circle(0, 0, 4, c); c.fill(); c.restore();
     }
     if (kind === 'garden') {
-      // The porch belongs to the real house on this room's left edge.
-      c.fillStyle = '#d8b68c'; G().rrect(X(0), Y(27), 34, 4 * T, 6, c); c.fill();
-      c.fillStyle = '#c56d58';
-      c.beginPath(); c.moveTo(X(0) - 5, Y(27)); c.lineTo(X(0) + 17, Y(26)); c.lineTo(X(0) + 42, Y(27)); c.closePath(); c.fill();
-      G().drawGlow(X(0) + 17, Y(28.2), 38, '#fff2b0', 0.45, c);
-      c.fillStyle = '#fff2b0'; G().circle(X(0) + 17, Y(28.2), 5, c); c.fill();
+      // The porch belongs to the real house on this room's left edge: a
+      // little tiled awning and a lantern over the front doorway.
+      const wx = X(2), wy = Y(28);
+      c.fillStyle = '#c56d58'; c.strokeStyle = '#8a4638'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(wx - 4, wy - 34); c.lineTo(wx + 40, wy - 8); c.lineTo(wx + 40, wy - 1); c.lineTo(wx - 4, wy - 16); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#8a6a4a'; c.lineWidth = 2; c.beginPath(); c.moveTo(wx + 22, wy - 8); c.lineTo(wx + 22, wy + 6); c.stroke();
+      G().drawGlow(wx + 22, wy + 13, 34, '#fff2b0', 0.45, c);
+      c.fillStyle = '#fff2b0'; c.strokeStyle = '#c99a4a'; c.lineWidth = 1.5; G().rrect(wx + 16, wy + 6, 12, 14, 4, c); c.fill(); c.stroke();
       for (const col of [18, 25]) {
         c.fillStyle = '#c96a4a'; G().rrect(X(col) - 16, Y(31) - 17, 32, 17, 5, c); c.fill();
         BB.Tiles.flowerStamp(c, X(col), Y(31) - 20, '#ff9ec7', 1.3);

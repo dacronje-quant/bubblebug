@@ -1,6 +1,7 @@
 // ════════════════════════════════════════════════════════════════
-//  TITLE — both kittens snoozing on a sunny hill while bubbles drift
-//  up, and two big picture buttons:
+//  TITLE — the Rainbow Kingdom on a sunny day: both kittens sitting by
+//  the Cat House on its hill while bubbles drift up, and two big picture
+//  buttons:
 //    ▶  CONTINUE — jump straight back into the saved adventure (greyed
 //                  out when there isn't one yet)
 //    🌱 NEW GAME — pick a kitten and start fresh; if an adventure is
@@ -10,8 +11,10 @@
 //    💗 MEDIUM — the former Easy, with the original movement
 //    ☀ HARD — bumps and boss sad attacks cost happy suns, and a kitten
 //             with none left floats back to its save point
-//  Keyboard / gamepad: ◀ ▶ to choose, jump to press, ▼ for the picker.
-//  Taps work too.
+//  A little storybook button in the top-left corner plays the opening
+//  story again (scenes/intro.js).
+//  Keyboard / gamepad: ◀ ▶ to choose (◀ again from Continue reaches the
+//  storybook), jump to press, ▼ for the picker. Taps work too.
 // ════════════════════════════════════════════════════════════════
 (function (BB) {
   'use strict';
@@ -48,34 +51,81 @@
         if (fy < G().H - 5) BB.Tiles.flower(c, fx, fy + 30, ['#ff9ec7', '#ffe066', '#ffffff', '#c9a6ff'][i % 4], 1.5);
       }
     },
-    logo(c, t, y = 120) {
+    // The name: with `hop`, the letters pop in one by one. They bob gently
+    // ever after, and now and then a shine sweeps across them.
+    logo(c, t, y = 120, hop = false) {
       const cx = G().W / 2;
       const wob = Math.sin(t * 0.03) * 3;
       c.save();
       c.translate(cx, y + wob);
       c.rotate(Math.sin(t * 0.02) * 0.015);
       const NAME = 'Bubble Paws';
-      c.font = `900 92px ${G().FONT}`;
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-      const half = c.measureText(NAME).width / 2;
-      c.lineWidth = 22; c.strokeStyle = '#4a2a6a'; c.strokeText(NAME, 0, 0);
-      c.lineWidth = 10; c.strokeStyle = '#ffffff'; c.strokeText(NAME, 0, 0);
+      const FONT = `900 92px ${G().FONT}`;
+      c.font = FONT;
+      c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      const full = c.measureText(NAME).width, half = full / 2;
+      const letters = [];
+      for (let i = 0; i < NAME.length; i++) {
+        const ch = NAME[i];
+        if (ch === ' ') continue;
+        const k = hop ? BB.clamp((t - 6 - i * 4) / 22, 0, 1) : 1;
+        letters.push({ ch, x: c.measureText(NAME.slice(0, i)).width - half, w: c.measureText(ch).width,
+          s: k <= 0 ? 0 : BB.easeOutBack(k), dy: Math.sin(t * 0.05 - i * 0.55) * 2.6 });
+      }
       const g = c.createLinearGradient(0, -45, 0, 45);
-      g.addColorStop(0, '#ffd6f0'); g.addColorStop(0.5, '#c9a6ff'); g.addColorStop(1, '#7cc8ff');
-      c.fillStyle = g; c.fillText(NAME, 0, 0);
+      g.addColorStop(0, '#ffe3f4'); g.addColorStop(0.45, '#d3b2ff'); g.addColorStop(1, '#72c4ff');
+      // (three passes, so every letter's outline sits behind its neighbours' faces)
+      const pass = fn => { for (const L of letters) { if (L.s <= 0) continue; c.save(); c.translate(L.x + L.w / 2, L.dy); c.scale(L.s, L.s); fn(L); c.restore(); } };
+      c.fillStyle = 'rgba(60,30,100,0.28)'; c.strokeStyle = 'rgba(60,30,100,0.28)'; c.lineWidth = 22;
+      pass(L => c.strokeText(L.ch, -L.w / 2, 9));
+      c.lineWidth = 22; c.strokeStyle = '#4a2a6a'; pass(L => c.strokeText(L.ch, -L.w / 2, 0));
+      c.lineWidth = 10; c.strokeStyle = '#ffffff'; pass(L => c.strokeText(L.ch, -L.w / 2, 0));
+      c.fillStyle = g; pass(L => c.fillText(L.ch, -L.w / 2, 0));
+      // a glossy highlight along the top of every letter
+      c.save(); c.beginPath(); c.rect(-half - 20, -60, full + 40, 52); c.clip();
+      c.fillStyle = 'rgba(255,255,255,0.3)'; pass(L => c.fillText(L.ch, -L.w / 2, 0));
+      c.restore();
+      UI.shine(c, t, letters, FONT, half, full);
       // a bubble floating off the B, and a little paw print by the s
-      G().bubble(-half - 22, -38, 16, '#ffffff', 0.9, c);
-      G().bubble(-half - 4, -64 - Math.abs(Math.sin(t * 0.04)) * 6, 8, '#ffffff', 0.9, c);
-      UI.paw(c, half + 34, 26, 1.25, Math.sin(t * 0.05) * 0.15);
+      const ready = hop ? BB.clamp((t - 56) / 16, 0, 1) : 1;
+      if (ready > 0) {
+        c.globalAlpha = ready;
+        G().bubble(-half - 22, -38, 16, '#ffffff', 0.9, c);
+        G().bubble(-half - 4, -64 - Math.abs(Math.sin(t * 0.04)) * 6, 8, '#ffffff', 0.9, c);
+        UI.paw(c, half + 34, 26, 1.25 * BB.easeOutBack(ready), Math.sin(t * 0.05) * 0.15);
+        c.globalAlpha = 1;
+      }
       c.restore();
-      // the subtitle sits on a tiny rainbow
-      const sy = y + 72 + wob * 0.5;
-      c.save(); c.lineWidth = 5; c.globalAlpha = 0.75;
-      ['#ff7b9c', '#ffcf5c', '#8fe388', '#7cc8ff', '#b99cff'].forEach((col, i) => {
-        c.strokeStyle = col; c.beginPath(); c.arc(cx, sy + 330, 342 - i * 5, Math.PI * 1.35, Math.PI * 1.65); c.stroke();
-      });
+      // the subtitle rides a ribbon
+      const sy = y + 74 + wob * 0.5, sa = hop ? BB.clamp((t - 50) / 20, 0, 1) : 1;
+      if (sa <= 0) return;
+      c.save(); c.globalAlpha = sa;
+      c.font = `800 30px ${G().FONT}`;
+      const sw = c.measureText('The Rainbow Kingdom').width + 54;
+      c.fillStyle = 'rgba(74,42,106,0.55)'; c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 2.5;
+      G().rrect(cx - sw / 2, sy - 23, sw, 46, 23, c); c.fill(); c.stroke();
+      G().text('The Rainbow Kingdom', cx, sy + 1, 30, '#fff8e8', 'rgba(74,42,106,0.85)', 'center', c);
       c.restore();
-      G().text('The Rainbow Kingdom', cx, sy, 30, '#fff8e8', 'rgba(74,42,106,0.85)');
+    },
+    // The shine: a slanted band of light, cut to the letters' shapes on a
+    // spare canvas (only while it is sweeping across).
+    shine(c, t, letters, font, half, full) {
+      const ph = t % 320;
+      if (ph > 70) return;
+      const w = full + 80, h = 150;
+      if (!this.shineLayer || this.shineLayer.scale !== G().scale || this.shineLayer.w !== w) this.shineLayer = G().offscreen(w, h);
+      const L = this.shineLayer, x = L.ctx;
+      x.save();
+      x.clearRect(0, 0, w, h);
+      x.font = font; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff';
+      for (const l of letters) { if (l.s < 0.99) continue; x.fillText(l.ch, l.x + half + 40, h / 2 + l.dy); }
+      x.globalCompositeOperation = 'source-in';
+      const bx = -120 + (ph / 70) * (w + 240);
+      const band = x.createLinearGradient(bx - 60, 0, bx + 60, 40);
+      band.addColorStop(0, 'rgba(255,255,255,0)'); band.addColorStop(0.5, 'rgba(255,255,255,0.85)'); band.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = band; x.fillRect(0, 0, w, h);
+      x.restore();
+      c.drawImage(L.canvas, -half - 40, -h / 2, w, h);
     },
     // a chubby pink paw print (toe beans!)
     paw(c, x, y, s, rot = 0) {
@@ -119,6 +169,7 @@
     // button layout (logical px)
     btn(i) { return { x: G_().W / 2 + (i === 0 ? -120 : 120), y: 330, r: 62 }; },
     mbtn(i) { return { x: G_().W - 248 + i * 78, y: 466, r: 25 }; }, // Easy / Medium / Hard
+    sbtn() { return { x: 58, y: 58, r: 30 }; },                      // the storybook (watch the opening story)
     cbtn(i, cf = this.confirm) {
       const cx = G_().W / 2;
       if (cf && cf.stage === 'all') return { x: cx + (i === 0 ? -150 : 150), y: 425, w: 270, h: 64 };
@@ -193,6 +244,14 @@
       }
     },
 
+    // the storybook button: watch the opening story again, then come back here
+    watchStory() {
+      if (this.leaving) return;
+      this.leaving = true;
+      S().confirm();
+      BB.Main.go('intro', { cat: this.summary ? this.summary.cat : BB.Save.data.cat, replay: true });
+    },
+
     setMode(mode) {
       if (BB.Settings.difficulty === mode) return;
       BB.Settings.setDifficulty(mode);
@@ -226,6 +285,7 @@
           if (!this.confirm) {
             for (let i = 0; i < 2; i++) if (hit(this.btn(i))) this.focus = this.lastFocus = i;
             for (let i = 0; i < 3; i++) if (hit(this.mbtn(i))) { this.focus = 2; this.modeFocus = i; }
+            if (hit(this.sbtn())) this.focus = 3;
           }
         }
       }
@@ -245,14 +305,20 @@
           this.modeFocus = BB.Settings.difficulty === MODES[mode] ? (mode + 1) % 3 : mode;
           this.setMode(MODES[this.modeFocus]);
         }
+      } else if (this.focus === 3) {
+        // the storybook, up in the corner: ▶ or ▼ steps back to Continue
+        if (I.pressed.right || I.pressed.down) { this.focus = 0; S().select(); }
+        else if (I.pressed.jump || I.pressed.confirm || I.pressed.bubble) this.watchStory();
       } else if (I.pressed.down) {
         this.lastFocus = this.focus; this.focus = 2; this.modeFocus = MODES.indexOf(BB.Settings.difficulty); S().select();
       } else {
-        if (I.pressed.left && this.focus !== 0) { this.focus = 0; S().select(); }
+        if (I.pressed.left) { this.focus = this.focus === 0 ? 3 : 0; S().select(); }
         if (I.pressed.right && this.focus !== 1) { this.focus = 1; S().select(); }
         if (I.pressed.jump || I.pressed.confirm || I.pressed.bubble) this.choose(this.focus);
       }
       for (const p of taps) {
+        const sb = this.sbtn();
+        if (Math.hypot(p.x - sb.x, p.y - sb.y) < sb.r + 14) { this.focus = 3; this.watchStory(); return; }
         for (let i = 0; i < 3; i++) {
           const m = this.mbtn(i);
           if (Math.hypot(p.x - m.x, p.y - m.y) < m.r + 12) { this.focus = 2; this.modeFocus = i; this.setMode(MODES[i]); return; }
@@ -267,19 +333,69 @@
     draw(c) {
       const t = this.t;
       const G = G_();
-      UI.drawScenery(c, t, 0);
-      BB.Kittens.draw(c, 'marshmallow', { mode: 'sit', t, blink: (t % 240) < 8 ? 1 : 0, yawn: (t % 600) > 520 ? Math.sin(((t % 600) - 520) / 80 * Math.PI) : 0 }, G.W / 2 - 90, G.H - 60, 2.8, 1);
-      BB.Kittens.draw(c, 'phoebe', { mode: 'sit', t: t + 50, blink: ((t + 90) % 260) < 8 ? 1 : 0, ear: (t % 170) < 12 ? Math.sin((t % 170) / 12 * Math.PI * 2) : 0 }, G.W / 2 + 90, G.H - 60, 2.8, -1);
+      this.drawKingdom(c, t);
+      const sitting = (id, x, face, pose) => {
+        c.fillStyle = 'rgba(30,70,40,0.2)'; G.ellipse(x, G.H - 35, 40, 7, 0, c); c.fill();
+        BB.Kittens.draw(c, id, Object.assign({ mode: 'sit' }, pose), x, G.H - 36, 2.7, face);
+      };
+      sitting('marshmallow', G.W / 2 - 122, 1, { t, blink: (t % 240) < 8 ? 1 : 0, yawn: (t % 600) > 520 ? Math.sin(((t % 600) - 520) / 80 * Math.PI) : 0 });
+      sitting('phoebe', G.W / 2 + 122, -1, { t: t + 50, blink: ((t + 90) % 260) < 8 ? 1 : 0, ear: (t % 170) < 12 ? Math.sin((t % 170) / 12 * Math.PI * 2) : 0 });
       UI.drawBubbles(c);
-      UI.logo(c, t, 110);
+      UI.logo(c, t, 104, true);
       this.drawContinue(c, t);
       this.drawNew(c, t);
       this.drawMode(c, t);
-      if (this.focus !== 2 && !this.confirm) {
+      this.drawStory(c, t);
+      if (this.focus < 2 && !this.confirm) {
         const b = this.btn(this.focus);
         UI.selectionPaw(c, b.x + 31, b.y - 36, 1.7);
       }
       if (this.confirm) this.drawConfirm(c, t);
+    },
+
+    // The whole kingdom behind the menu (the opening story's own picture
+    // of it, from a little higher up): the Cat House on its hill under a
+    // great big rainbow.
+    drawKingdom(c, t) {
+      const A = BB.Intro.art, G = G_();
+      A.sky(c, A.HAPPY_SKY);
+      A.sun(c, 838, 74, 1, t);
+      A.driftClouds(c, t, 1, hex => hex, 30);
+      c.save(); c.translate(0, 152);
+      A.rainbowArc(c, G.W / 2, 386, 436, 15, 0.8);
+      A.land(c, t, hex => hex, true);
+      c.restore();
+      // a soft glow behind the buttons, so they sit clear of the scenery
+      G.drawGlow(G.W / 2, 330, 300, '#ffffff', 0.5, c);
+    },
+
+    // The storybook button: an open book with a play arrow on its page.
+    drawStory(c, t) {
+      const G = G_(), b = this.sbtn(), on = this.focus === 3 && !this.confirm;
+      c.save();
+      const k = on ? 1.1 + Math.sin(t * 0.1) * 0.04 : 1;
+      if (on) G.drawGlow(b.x, b.y, b.r * 2.4, '#fff4c2', 0.7, c);
+      c.translate(b.x, b.y); c.scale(k, k);
+      c.fillStyle = 'rgba(40,20,70,0.22)'; G.circle(0, 4, b.r + 1, c); c.fill();
+      const g = c.createLinearGradient(0, -b.r, 0, b.r);
+      g.addColorStop(0, '#c8a6ff'); g.addColorStop(1, '#9a74e0');
+      c.fillStyle = g; c.strokeStyle = '#ffffff'; c.lineWidth = 4;
+      G.circle(0, 0, b.r, c); c.fill(); c.stroke();
+      // the book
+      c.lineJoin = 'round'; c.strokeStyle = '#5a3a8a'; c.lineWidth = 2;
+      c.fillStyle = '#ff9ec7'; G.rrect(-20, -11, 40, 26, 4, c); c.fill(); c.stroke();
+      c.fillStyle = '#fffaf0';
+      for (const d of [-1, 1]) {
+        c.beginPath(); c.moveTo(0, -10); c.quadraticCurveTo(d * 9, -15, d * 17, -11); c.lineTo(d * 17, 10); c.quadraticCurveTo(d * 9, 6, 0, 11); c.closePath(); c.fill(); c.stroke();
+      }
+      c.fillStyle = '#5fd48a';
+      c.beginPath(); c.moveTo(5, -7); c.lineTo(14, -1.5); c.lineTo(5, 4); c.closePath(); c.fill();
+      c.strokeStyle = '#c9b8e8'; c.lineWidth = 1.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-13, -6); c.lineTo(-5, -4); c.moveTo(-13, -1); c.lineTo(-5, 1); c.moveTo(-13, 4); c.lineTo(-5, 6); c.stroke();
+      c.fillStyle = '#fff6c2'; G.twinkle(19, -19, 5 + Math.sin(t * 0.15) * 1.5, c); c.fill();
+      c.restore();
+      G.text('Story', b.x, b.y + b.r + 16, 15, on ? '#fff8e8' : 'rgba(255,248,232,0.85)', 'rgba(40,24,60,0.7)');
+      if (on) UI.selectionPaw(c, b.x + 22, b.y - 20, 1.1);
     },
 
     // Three picture buttons on a little cloud-pill; words are for parents.
@@ -346,8 +462,14 @@
       const k = on ? 1.08 + Math.sin(t * 0.1) * 0.04 : 1;
       if (on && !dim) G.drawGlow(b.x, b.y, b.r * 2.3, '#fff4c2', 0.65, c);
       c.save(); c.translate(b.x, b.y); c.scale(k, k);
-      c.fillStyle = dim ? '#b8b2c4' : col; c.strokeStyle = '#ffffff'; c.lineWidth = 7;
+      // a soft shadow underneath, a rounded face and a glossy top
+      c.fillStyle = 'rgba(40,20,70,0.22)'; G.circle(0, 7, b.r + 3, c); c.fill();
+      const face = c.createLinearGradient(0, -b.r, 0, b.r);
+      face.addColorStop(0, BB.mix(dim ? '#b8b2c4' : col, '#ffffff', 0.3)); face.addColorStop(1, BB.mix(dim ? '#b8b2c4' : col, '#3a2060', 0.14));
+      c.fillStyle = face; c.strokeStyle = '#ffffff'; c.lineWidth = 7;
       G.circle(0, 0, b.r, c); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.26)';
+      c.beginPath(); c.ellipse(0, -b.r * 0.42, b.r * 0.72, b.r * 0.4, 0, 0, Math.PI * 2); c.fill();
       return k;
     },
 

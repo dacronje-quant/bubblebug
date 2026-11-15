@@ -1,7 +1,8 @@
 // ════════════════════════════════════════════════════════════════
 //  THE CAT HOUSE — home, beside its walkable garden neighbourhood.
 //  The adventure starts here with nobody home: empty cushions, empty
-//  picture frames, and one glowing way out (the front door, bottom right).
+//  picture frames, and one glowing way out (the front door, bottom right:
+//  an arched doorway three tiles tall through the house wall).
 //  Every family member you find comes back to their own cushion.
 //
 //  Ways in and out (see js/entities/links.js):
@@ -17,7 +18,7 @@
 
   BB.room({
     id: 'hm', zone: 12, x: -150, y: -18, home: true, walkOut: true, cameraGroup: 'home-neighbourhood',
-    doors: {0: [31, 58], 1: [19, 4], 2: [19, 8], 3: [19, 12], 4: [19, 16], 5: [19, 20], 6: [19, 35], 7: [19, 39], 8: [19, 43], 9: [19, 47], 10: [19, 51], 11: [19, 55]},   // zone → [row, col] of its door
+    doors: {0: [31, 59], 1: [19, 4], 2: [19, 8], 3: [19, 12], 4: [19, 16], 5: [19, 20], 6: [19, 35], 7: [19, 39], 8: [19, 43], 9: [19, 47], 10: [19, 51], 11: [19, 55]},   // zone → [row, col] of its door
     skylight: [31, 30],                      // the old Rainbow Slide landing
     cushions: [12, 15, 18, 26, 29, 32, 41, 44, 47, 50, 53, 56],        // one per family member (zone order)
     map: [
@@ -48,8 +49,8 @@
       '##........................................................##',
       '##........................................................##',
       '##..................-----..........-----..................##',
-      '##..........................................................',
-      '.#..........................................................',
+      '##........................................................##',
+      '.#........................................................##',
       '.#..................-----..........-----....................',
       '.#..........................................................',
       '.#......B.S.................................................',
