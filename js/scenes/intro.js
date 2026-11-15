@@ -13,8 +13,9 @@
 //
 //  Everything is drawn with the game's own kittens, family and critters.
 //  The pictures carry the story; the caption is for grown-ups reading
-//  along. A recording named intro_1 … intro_7 in BB.VOICE_CLIPS is spoken
-//  with its shot. Any button or tap shows the skip button; pressing again
+//  along, and the game's storyteller reads each one aloud (the recordings
+//  intro_1 … intro_7, in the same narrator voice as the rest of the game);
+//  every picture stays up long enough for its line to finish. Any button or tap shows the skip button; pressing again
 //  (or tapping the button) skips.
 // ════════════════════════════════════════════════════════════════
 (function (BB) {
@@ -33,11 +34,11 @@
   const SHOTS = [
     { id: 'kingdom', len: 400, text: 'In the Rainbow Kingdom, every day was a happy day.' },
     { id: 'family', len: 450, text: 'Two little kittens lived there with their big, cuddly families.' },
-    { id: 'nap', len: 330, text: 'After all that playing, one sleepy kitten curled up for a nap…' },
+    { id: 'nap', len: 440, text: 'After all that playing, one sleepy kitten curled up for a nap…' },
     { id: 'gloom', len: 460, text: 'But a big gloom cloud drifted in, and everybody felt sad.' },
     { id: 'wander', len: 450, soft: true, text: 'One by one, the family wandered far, far away.' },
     { id: 'hope', len: 450, text: 'Only a friendship bubble can chase the gloom away!' },
-    { id: 'wake', len: 290, soft: true, text: 'Wake up, little kitten. Your family needs you!' },
+    { id: 'wake', len: 360, soft: true, text: 'Wake up, little kitten. Your family needs you!' },
   ];
   let TOTAL = 0;
   for (const s of SHOTS) { s.at = TOTAL; TOTAL += s.len; }

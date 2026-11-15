@@ -375,5 +375,54 @@ window.BB.VOICE_CLIPS = {
     "source": "gemini-3.8-flash-tts",
     "speaker": "grandpaStripes",
     "voice": "voice_47s3assl2p34"
+  },
+  "intro_1": {
+    "file": "assets/voice/gemini-3.8/intro_1.wav",
+    "text": "In the Rainbow Kingdom, every day was a happy day.",
+    "source": "gemini-3.8-flash-tts",
+    "speaker": "narrator",
+    "voice": "voice_r8b6ppg0ri8o"
+  },
+  "intro_2": {
+    "file": "assets/voice/gemini-3.8/intro_2.wav",
+    "text": "Two little kittens lived there with their big, cuddly families.",
+    "source": "gemini-3.8-flash-tts",
+    "speaker": "narrator",
+    "voice": "voice_r8b6ppg0ri8o"
+  },
+  "intro_3": {
+    "file": "assets/voice/gemini-3.8/intro_3.wav",
+    "text": "After all that playing, one sleepy kitten curled up for a nap.",
+    "source": "gemini-3.8-flash-tts",
+    "speaker": "narrator",
+    "voice": "voice_r8b6ppg0ri8o"
+  },
+  "intro_4": {
+    "file": "assets/voice/gemini-3.8/intro_4.wav",
+    "text": "But a big gloom cloud drifted in, and everybody felt sad.",
+    "source": "gemini-3.8-flash-tts",
+    "speaker": "narrator",
+    "voice": "voice_r8b6ppg0ri8o"
+  },
+  "intro_5": {
+    "file": "assets/voice/gemini-3.8/intro_5.wav",
+    "text": "One by one, the family wandered far, far away.",
+    "source": "gemini-3.8-flash-tts",
+    "speaker": "narrator",
+    "voice": "voice_r8b6ppg0ri8o"
+  },
+  "intro_6": {
+    "file": "assets/voice/gemini-3.8/intro_6.wav",
+    "text": "Only a friendship bubble can chase the gloom away!",
+    "source": "gemini-3.8-flash-tts",
+    "speaker": "narrator",
+    "voice": "voice_r8b6ppg0ri8o"
+  },
+  "intro_7": {
+    "file": "assets/voice/gemini-3.8/intro_7.wav",
+    "text": "Wake up, little kitten. Your family needs you!",
+    "source": "gemini-3.8-flash-tts",
+    "speaker": "narrator",
+    "voice": "voice_r8b6ppg0ri8o"
   }
 };

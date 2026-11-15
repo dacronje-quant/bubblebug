@@ -1145,6 +1145,153 @@
         "outputSpeechRms": 0.12
       },
       "sha256": "94c69289619ad24cf7a3196a54953e07a61774d473496d78c7fe1d49e7887a30"
+    },
+    {
+      "id": "intro_1",
+      "speaker": "narrator",
+      "text": "In the Rainbow Kingdom, every day was a happy day.",
+      "style": "Opening story narration, cued inline with [warmly, like a storyteller] (the tag is not spoken).",
+      "trigger": "Spoken with picture 1 of the opening story.",
+      "model": "gemini-3.8-flash-tts",
+      "voiceId": "voice_r8b6ppg0ri8o",
+      "generatedAt": "2026-11-15T21:22:10.236Z",
+      "bytes": 218924,
+      "normalization": {
+        "seconds": 4.56,
+        "sampleRate": 24000,
+        "gain": 0.6959367156206531,
+        "inputPeak": 0.820343017578125,
+        "inputSpeechRms": 0.17242947139666445,
+        "outputPeak": 0.570906825335656,
+        "outputSpeechRms": 0.12
+      },
+      "sha256": "091e8bdc1a66f4d50e9f0f67949355ca79c95b408871f5d21f0f7f4db0cadef5"
+    },
+    {
+      "id": "intro_2",
+      "speaker": "narrator",
+      "text": "Two little kittens lived there with their big, cuddly families.",
+      "style": "Opening story narration, cued inline with [warmly, smiling] (the tag is not spoken).",
+      "trigger": "Spoken with picture 2 of the opening story.",
+      "model": "gemini-3.8-flash-tts",
+      "voiceId": "voice_r8b6ppg0ri8o",
+      "generatedAt": "2026-11-15T21:22:10.236Z",
+      "bytes": 267884,
+      "normalization": {
+        "seconds": 5.58,
+        "sampleRate": 24000,
+        "gain": 0.7279992559530233,
+        "inputPeak": 0.81195068359375,
+        "inputSpeechRms": 0.16483533330388928,
+        "outputPeak": 0.5910994935267986,
+        "outputSpeechRms": 0.12
+      },
+      "sha256": "6bedea5675a66be3187b26b84735b9ceaafa4115aa5bc01e50646a3738f599cc"
+    },
+    {
+      "id": "intro_3",
+      "speaker": "narrator",
+      "text": "After all that playing, one sleepy kitten curled up for a nap.",
+      "style": "Opening story narration, cued inline with [gently] (the tag is not spoken).",
+      "trigger": "Spoken with picture 3 of the opening story.",
+      "model": "gemini-3.8-flash-tts",
+      "voiceId": "voice_r8b6ppg0ri8o",
+      "generatedAt": "2026-11-15T21:22:10.236Z",
+      "bytes": 306284,
+      "normalization": {
+        "seconds": 6.38,
+        "sampleRate": 24000,
+        "gain": 0.8388479151470412,
+        "inputPeak": 0.843414306640625,
+        "inputSpeechRms": 0.14305334475196885,
+        "outputPeak": 0.7074963327306756,
+        "outputSpeechRms": 0.12
+      },
+      "sha256": "437f72b7345d17c8db768715af8a5e26b859839ec8447b70f1a2cc751492f69a"
+    },
+    {
+      "id": "intro_4",
+      "speaker": "narrator",
+      "text": "But a big gloom cloud drifted in, and everybody felt sad.",
+      "style": "Opening story narration, cued inline with [softly] (the tag is not spoken).",
+      "trigger": "Spoken with picture 4 of the opening story.",
+      "model": "gemini-3.8-flash-tts",
+      "voiceId": "voice_r8b6ppg0ri8o",
+      "generatedAt": "2026-11-15T21:22:10.236Z",
+      "bytes": 298604,
+      "normalization": {
+        "seconds": 6.22,
+        "sampleRate": 24000,
+        "gain": 1.0846991999580518,
+        "inputPeak": 0.629058837890625,
+        "inputSpeechRms": 0.11062974878624482,
+        "outputPeak": 0.6823396181865027,
+        "outputSpeechRms": 0.12
+      },
+      "sha256": "3f0e571b7dde74cf09b90cb223e76f88374f23c38b6af8838608f387a11340d1"
+    },
+    {
+      "id": "intro_5",
+      "speaker": "narrator",
+      "text": "One by one, the family wandered far, far away.",
+      "style": "Opening story narration, cued inline with [softly, wistfully] (the tag is not spoken).",
+      "trigger": "Spoken with picture 5 of the opening story.",
+      "model": "gemini-3.8-flash-tts",
+      "voiceId": "voice_r8b6ppg0ri8o",
+      "generatedAt": "2026-11-15T21:22:10.236Z",
+      "bytes": 241004,
+      "normalization": {
+        "seconds": 5.02,
+        "sampleRate": 24000,
+        "gain": 0.8101799508725543,
+        "inputPeak": 0.8043212890625,
+        "inputSpeechRms": 0.1481152426331476,
+        "outputPeak": 0.6516449824584059,
+        "outputSpeechRms": 0.11999999999999998
+      },
+      "sha256": "9970e379817af76ffd7540dbf798717a328c2e8e403f11cc14d6cd85b655d9e4"
+    },
+    {
+      "id": "intro_6",
+      "speaker": "narrator",
+      "text": "Only a friendship bubble can chase the gloom away!",
+      "style": "Opening story narration, cued inline with [excited] (the tag is not spoken).",
+      "trigger": "Spoken with picture 6 of the opening story.",
+      "model": "gemini-3.8-flash-tts",
+      "voiceId": "voice_r8b6ppg0ri8o",
+      "generatedAt": "2026-11-15T21:22:10.236Z",
+      "bytes": 161324,
+      "normalization": {
+        "seconds": 3.36,
+        "sampleRate": 24000,
+        "gain": 0.4395198129083554,
+        "inputPeak": 0.8577880859375,
+        "inputSpeechRms": 0.2730252345302606,
+        "outputPeak": 0.3770148590462663,
+        "outputSpeechRms": 0.12
+      },
+      "sha256": "bab44c9db68b58fb8af6937f5163e1506659d8fb41e545c8662c52484661105a"
+    },
+    {
+      "id": "intro_7",
+      "speaker": "narrator",
+      "text": "Wake up, little kitten. Your family needs you!",
+      "style": "Opening story narration, cued inline with [gently] (the tag is not spoken).",
+      "trigger": "Spoken with picture 7 of the opening story.",
+      "model": "gemini-3.8-flash-tts",
+      "voiceId": "voice_r8b6ppg0ri8o",
+      "generatedAt": "2026-11-15T21:22:10.236Z",
+      "bytes": 231404,
+      "normalization": {
+        "seconds": 4.82,
+        "sampleRate": 24000,
+        "gain": 0.9554446276194228,
+        "inputPeak": 0.80224609375,
+        "inputSpeechRms": 0.12559597545594128,
+        "outputPeak": 0.7665017203021053,
+        "outputSpeechRms": 0.12
+      },
+      "sha256": "1c9180788a24e4eff07e48a38825261ca7b95154e1a866139bdcb9605f69f67b"
     }
   ],
   "retainedClips": []

@@ -17,9 +17,9 @@ A cozy, non-violent platformer for little explorers (ages 3–7). Your kitten wa
 **Mac / Linux / tablets:** open `index.html` in Chrome, Edge, Safari or Firefox.
 **Online:** enable GitHub Pages (Settings → Pages → deploy from `main`, `/ (root)`).
 
-There's no install, no Node.js and no build step. Each region has its own recorded, seamlessly looping score (made with Lyria 3.5) and sound effects are generated in the browser; all 53 story and family voice recordings are bundled with the game, so playing never needs an API key.
+There's no install, no Node.js and no build step. Each region has its own recorded, seamlessly looping score (made with Lyria 3.5) and sound effects are generated in the browser; all 60 story and family voice recordings are bundled with the game, so playing never needs an API key.
 
-All 53 spoken recordings use Gemini 3.8 Flash TTS: the twelve family greetings, a funny line from each family member when you bubble them at home, the story moments, the first-time guidance cues and thirteen lines for Rainbow's family. Every character keeps one voice for all of their lines; the narrator lines share one voice. Recording volumes are matched; music becomes quiet during speech. Mute stops voices immediately, and leaving a scene cancels queued lines. The recordings and pack manifest are in `assets/voice/gemini-3.8/`.
+All 60 spoken recordings use Gemini 3.8 Flash TTS: the seven lines of the opening story, the twelve family greetings, a funny line from each family member when you bubble them at home, the story moments, the first-time guidance cues and thirteen lines for Rainbow's family. Every character keeps one voice for all of their lines; the narrator lines share one voice. Recording volumes are matched; music becomes quiet during speech. Mute stops voices immediately, and leaving a scene cancels queued lines. The recordings and pack manifest are in `assets/voice/gemini-3.8/`.
 
 **Quick test of Rainbow's family:** open [the Rainbow family preview](index.html#play=rainbow&room=hm&demo=rainbow). It starts at home just after Rainbow's rescue, with every power, so you can go straight out to find her relatives and then Mama's Cloud Maze. Like the rewards preview, it never writes to or erases the normal adventure.
 
@@ -49,7 +49,7 @@ On tablets and phones, *Add to Home Screen* (when the game is served online) ins
 
 ### The opening story
 
-A new adventure begins with a short picture story (about 45 seconds) that plays by itself: the sunny Rainbow Kingdom, the kitten's family in the garden, a nap, the gloom cloud that makes everyone sad and sends them wandering off, and one little ladybug of hope at the window. Then the kitten wakes up at home and the game begins. One press or tap shows a skip button; a second press (or a tap on the button) skips, so a stray press never loses the story. The **storybook button** in the corner of the title screen plays it again any time without touching the saved adventure, and `index.html#intro` (or `#intro=phoebe`) opens straight on it. The captions are ready for narration: recordings named `intro_1` … `intro_7` are played with each picture if they exist.
+A new adventure begins with a short narrated picture story (about 50 seconds) that plays by itself: the sunny Rainbow Kingdom, the kitten's family in the garden, a nap, the gloom cloud that makes everyone sad and sends them wandering off, and one little ladybug of hope at the window. Then the kitten wakes up at home and the game begins. One press or tap shows a skip button; a second press (or a tap on the button) skips, so a stray press never loses the story. The **storybook button** in the corner of the title screen plays it again any time without touching the saved adventure, and `index.html#intro` (or `#intro=phoebe`) opens straight on it. The game's storyteller reads each caption aloud, in the same narrator voice as the rest of the game.
 
 ### Title screen: Continue or New Game
 

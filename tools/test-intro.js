@@ -32,6 +32,19 @@ function newGame(g, key) {
   assert.ok(I.TOTAL > 60 * 30 && I.TOTAL < 60 * 60, 'the story lasts between half a minute and a minute');
   assert.ok(I.SHOTS.every(s => s.text && s.len >= 240), 'every picture stays long enough to take in');
   assert.equal(B.Music.wanted, 'lullaby');
+  // every picture is narrated by the game's own storyteller, and stays up
+  // until its line has finished (the clip starts 0.3 s into the picture)
+  const fs = require('fs'), path = require('path');
+  const narrator = B.VOICE_CLIPS.story_welcome.voice;
+  I.SHOTS.forEach((s, i) => {
+    const clip = B.VOICE_CLIPS['intro_' + (i + 1)];
+    assert.ok(clip, 'a recording for picture ' + (i + 1));
+    assert.equal(clip.voice, narrator); assert.equal(clip.speaker, 'narrator');
+    assert.equal(clip.text.replace(/…$/, '.'), s.text.replace(/…$/, '.'));
+    const wav = fs.readFileSync(path.join(__dirname, '..', clip.file));
+    const seconds = (wav.length - 44) / wav.readUInt32LE(28);
+    assert.ok(0.3 + seconds + 0.4 <= s.len / 60, `picture ${i + 1} outlasts its line (${seconds.toFixed(2)} s)`);
+  });
   const songs = new Set();
   for (let i = 0; i < I.TOTAL + 5 && B.Main.name === 'intro' && !B.Main.next; i++) { g.tick(); songs.add(B.Music.wanted); }
   assert.ok(I.ended && I.t >= I.TOTAL - 1, 'it plays right to the end');
