@@ -97,7 +97,7 @@
       this.save.inMaze = false; this.save.mazeReturn = null;
       this.save.mazeLegacyAccess = false;
       this.journeyLock = 'rainbow'; this.journeyHold = 0;
-      BB.Camera.snap(room, this.pl.body); this.lastCam = { x: BB.Camera.x, y: BB.Camera.y };
+      BB.Camera.snap(room, this.pl.body); this.lastCam = { x: BB.Camera.x, y: BB.Camera.y }; this.lastActive = { x: BB.Camera.active.x, y: BB.Camera.active.y };
       this.enterZone(room.zone); this.zoneCard = 0;
       BB.Music.play(this.party || this.celebrationT ? 'party' : BB.ZONES[room.zone].key);
       this.startHunt(); // Rainbow's own family is lost now

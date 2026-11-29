@@ -90,5 +90,14 @@
     ZONE_SLIDE: 34,         // a longer glide when the zone (backdrop + music) changes too
     RESCUE_TIME: 80,        // ticks of the dandelion float back to safety
     MAX_RENDER_SCALE: 2,
+    // Camera zoom on the world (the HUD, cards and menus are never zoomed).
+    // 1.5 makes the kitten about an eighth of the screen tall, like the
+    // heroes of Hollow Knight or Nine Sols. Boss arenas pull back to show
+    // their whole one-screen arena, and so does two-kitten play, so both
+    // kittens keep the room they had to roam. The zoom eases between them.
+    ZOOM: 1.5,
+    ARENA_ZOOM: 1,
+    COOP_ZOOM: 1,
+    MAX_ART_SCALE: 3,       // cap on cached world art's pixel density (memory)
   });
 })(window.BB);

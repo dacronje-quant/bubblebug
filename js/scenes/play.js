@@ -41,6 +41,7 @@
     joy: 0,                 // recent-friendship sparkle for the music
     shy: {},                // room id → current shy-wall opacity
     lastCam: { x: 0, y: 0 },
+    lastActive: { x: 0, y: 0 }, // the unzoomed shadow camera, last tick (drifting motes)
     t: 0,
 
     enter(opts) {
@@ -120,7 +121,7 @@
         delete save.openBehind;
       }
       Cam().snap(this.room, this.pl.body);
-      this.lastCam = { x: Cam().x, y: Cam().y };
+      this.lastCam = { x: Cam().x, y: Cam().y }; this.lastActive = { x: Cam().active.x, y: Cam().active.y };
       this.gift = null; this.party = null; this.partyStarted = false;
       this.traveling = null; this.linkLock = null; this.intro = null;
       this.wardrobe = null; this.outfitCard = null; this.mirrorHold = 0; this.toyBounce = {}; this.toyNear = {};
@@ -529,7 +530,10 @@
       if (fx & FX.HAZARD) { S().splash(); PT().splash(b.x + 10, b.y + b.h, '#dff8ff'); this.rideP2(); return; }
       // too far from the action: back to player one
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-      const off = cx < cam.x - 40 || cx > cam.x + G().W + 40 || cy < cam.y - 60 || cy > cam.y + G().H + 40;
+      // (measured on the unzoomed screen, as always: two-kitten play is shown
+      // at COOP_ZOOM 1, so that is also exactly what the players see)
+      const v = cam.activeRect();
+      const off = cx < v.x - 40 || cx > v.x + v.w + 40 || cy < v.y - 60 || cy > v.y + v.h + 40;
       if (off || Math.hypot(cx - a.x, cy - a.y) > 900) this.rideP2();
     },
 
@@ -719,10 +723,11 @@
       if (this.bossMusic) { this.bossMusic = false; BB.Music.play(BB.ZONES[room.zone].key); }
     },
 
-    // the current room plus any other room the camera can see
+    // the current room plus any other room the camera can see (measured
+    // unzoomed, so who keeps moving doesn't change with the camera's zoom)
     roomsOnScreen() {
-      const cam = Cam();
-      const list = W().roomsInRect(cam.x - 32, cam.y - 32, G().W + 64, G().H + 64);
+      const a = Cam().activeRect();
+      const list = W().roomsInRect(a.x - 32, a.y - 32, a.w + 64, a.h + 64);
       if (!list.includes(this.room)) list.unshift(this.room);
       return list;
     },
@@ -735,7 +740,7 @@
       this.aheadAt = this.t + 10;
       const bz = r => r.def.walkOut ? 0 : r.zone, here = bz(this.room), tr = this.traveling;
       const dest = tr && tr.dest && W().roomAtPx(tr.dest.x, tr.dest.y - C.PH / 2);
-      const cam = Cam(), w = G().W, h = G().H;
+      const cam = Cam(), w = cam.viewW(), h = cam.viewH();
       const gap = r => Math.hypot(Math.max(0, r.px - (cam.x + w), cam.x - (r.px + r.pw)), Math.max(0, r.py - (cam.y + h), cam.y - (r.py + r.ph)));
       const near = dest ? [dest] : W().roomsInRect(cam.x - w, cam.y - h, w * 3, h * 3).sort((a, b) => gap(a) - gap(b));
       return (this.ahead = [...new Set(near.map(bz))].filter(z => z !== here).slice(0, 2));
@@ -1334,7 +1339,7 @@
     // them up and drawing the pause background could spawn extra particles.
     updateDrawEffects(world = true) {
       const cam = Cam(), room = this.room;
-      const narrow = !room.camGroup && !cam.sliding && (room.pw < G().W - 1 || room.ph < G().H - 1);
+      const narrow = !room.camGroup && !cam.sliding && (room.pw < cam.viewW() - 1 || room.ph < cam.viewH() - 1);
       this.narrowDim = BB.lerp(this.narrowDim, narrow ? 1 : 0, 0.08);
       // darkness eases across a seam between a dark room and a brighter one
       // (and simply jumps along when the camera does: a door, a respawn)
@@ -1342,8 +1347,13 @@
       if (this.darkRev !== cam.revision || this.dark == null || Math.abs(this.dark - dk) < 0.005) this.dark = dk;
       else this.dark = BB.lerp(this.dark, dk, 0.08);
       this.darkRev = cam.revision;
-      PT().ambientUpdate(BB.ZONES[room.zone].key, !!room.def.rain, cam, this.lastCam);
-      BB.Scenery.updateBack(BB.ZONES[room.zone].key, cam, this.lastCam, !world || room.def.home || room.def.neighbourhood);
+      // Drifting pollen, rain and snow are a screen-space layer that follows
+      // the unzoomed shadow camera, exactly as before the zoom (rain respawns
+      // draw on the game's random numbers, so this keeps gameplay identical).
+      // The scenery lives in the camera's zoomed window.
+      PT().ambientUpdate(BB.ZONES[room.zone].key, !!room.def.rain, cam.active, this.lastActive);
+      this.lastActive.x = cam.active.x; this.lastActive.y = cam.active.y;
+      G().withView(cam.zoom, () => BB.Scenery.updateBack(BB.ZONES[room.zone].key, cam, this.lastCam, !world || room.def.home || room.def.neighbourhood));
       this.frontA = BB.lerp(this.frontA == null ? 1 : this.frontA, room.def.home || room.def.arena || room.def.neighbourhood ? 0 : 1, 0.05);
       this.lastCam.x = cam.x; this.lastCam.y = cam.y;
       if (this.flash > 0) this.flash--;
@@ -1365,16 +1375,36 @@
       if (this.cloud) { this.drawCloud(c); return; }
       if (this.mini) { this.drawMini(c); return; }
       const cam0 = Cam();
-      const sc = G().scale;
+      const zoom = cam0.zoom;
+      const sc = G().scale * zoom; // backing px per world px
       let sx = 0, sy = 0;
       if (this.shakeT > 0) {
         const k = this.shakeT / 14 * this.shakeAmp;
         sx = (BB.hash(Math.floor(this.t), 97, 0) - 0.5) * k;
         sy = (BB.hash(Math.floor(this.t), 97, 1) - 0.5) * k;
       }
-      const cam = { x: Math.round((cam0.x + sx) * sc) / sc, y: Math.round((cam0.y + sy) * sc) / sc };
+      const cam = { x: Math.round((cam0.x + sx) * sc) / sc, y: Math.round((cam0.y + sy) * sc) / sc, zoom };
       const t = this.t;
       const room = this.room;
+
+      // the world, through the camera's zoom
+      G().world(c, zoom, () => this.drawWorld(c, cam0, cam, t, room));
+
+      // screen-space drift, light, overlays and the HUD (never zoomed)
+      PT().ambientDraw(c, t);
+      this.drawSkylight(c, room);
+      this.drawVignette(c);
+      if (this.mood <= 1 && !this.party) {
+        // feeling low: a soft blue hush around the edges
+        const k = 0.5 + Math.sin(t * 0.06) * 0.2;
+        const g = c.createRadialGradient(G().W / 2, G().H / 2, G().H * 0.35, G().W / 2, G().H / 2, G().H * 0.9);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(60,80,150,${0.32 * k})`);
+        c.fillStyle = g; c.fillRect(0, 0, G().W, G().H);
+      }
+      this.drawHUDLayer(c, cam, t);
+    },
+
+    drawWorld(c, cam0, cam, t, room) {
 
       // backdrop (crossfade during a zone-changing slide)
       let mix = 0, zoneA = room.def.walkOut ? 0 : room.zone, zoneB = null;
@@ -1489,27 +1519,19 @@
       if (dk > 0.2) this.ledgeLights(cam, t);
       BB.Lighting.render(c, dk);
 
-      PT().ambientDraw(c, t);
-      this.drawSkylight(c, room);
-      this.drawVignette(c);
-      if (this.mood <= 1 && !this.party) {
-        // feeling low: a soft blue hush around the edges
-        const k = 0.5 + Math.sin(t * 0.06) * 0.2;
-        const g = c.createRadialGradient(G().W / 2, G().H / 2, G().H * 0.35, G().W / 2, G().H / 2, G().H * 0.9);
-        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(60,80,150,${0.32 * k})`);
-        c.fillStyle = g; c.fillRect(0, 0, G().W, G().H);
-      }
-
       this.drawInteractionProgress(c, cam, visible);
+    },
 
-      // HUD
+    // World points on the (unzoomed) HUD layer: (world − camera) × zoom.
+    drawHUDLayer(c, cam, t) {
+      const z = cam.zoom, sx = wx => (wx - cam.x) * z, sy = wy => (wy - cam.y) * z;
       BB.HUD.drawHUD(c, this.hudState(), t);
       for (const f of this.starFly) {
         // a collected star zooms up into the star counter
         const k = BB.easeInOut(f.t / f.dur);
         const side = G().sideHUD && G().sideHUD.items.find(i => i.id === 'stars');
         const tp = side ? G().toLogical(side.x + 14, side.y + 17) : { x: 192, y: 31 };
-        const hx = BB.lerp(f.x - cam.x, tp.x, k), hy = BB.lerp(f.y - cam.y, tp.y, k) - Math.sin(k * Math.PI) * 50;
+        const hx = BB.lerp(sx(f.x), tp.x, k), hy = BB.lerp(sy(f.y), tp.y, k) - Math.sin(k * Math.PI) * 50;
         G().drawGlow(hx, hy, 18, '#fff1a8', 0.8, c);
         c.fillStyle = '#ffd84a'; c.strokeStyle = '#d99a14'; c.lineWidth = 1.2;
         G().star(hx, hy, 10 - k * 2, 5, 0.48, -Math.PI / 2 + k * 6, c); c.fill(); c.stroke();
@@ -1518,7 +1540,7 @@
         // a heart flies from a new friend up to your happy suns
         const k = BB.easeInOut(f.t / 40);
         const target = G().sideHUD && G().sideHUD.healTarget;
-        const hx = BB.lerp(f.x - cam.x, target ? target.x : 40 + (this.mood - 1) * 24, k), hy = BB.lerp(f.y - cam.y, target ? target.y : 31, k) - Math.sin(k * Math.PI) * 40;
+        const hx = BB.lerp(sx(f.x), target ? target.x : 40 + (this.mood - 1) * 24, k), hy = BB.lerp(sy(f.y), target ? target.y : 31, k) - Math.sin(k * Math.PI) * 40;
         c.fillStyle = '#ff7eb6'; G().heart(hx, hy, 8, c); c.fill();
       }
       const boss = this.activeBoss;
@@ -1527,7 +1549,7 @@
       if (this.trickCard) this.drawTrickCard(c, t);
       if (this.kinCard) this.drawKinCard(c, t);
       if (this.outfitCard) this.drawOutfitCard(c, t);
-      if (this.trickHint > 0) this.drawTrickHint(c, cam);
+      if (this.trickHint > 0) G().world(c, z, () => this.drawTrickHint(c, cam));
       this.drawWay(c, cam);
       this.drawGuidance(c, cam);
       this.drawJoinHint(c, t);
@@ -1543,7 +1565,7 @@
       if (this.wardrobe) this.drawWardrobe(c, t);
       if (this.gardenChoice) this.drawGardenChoice(c, t);
       if (this.portalChoice) this.drawJourneyChoice(c, t);
-      this.drawIris(c, cam);
+      G().world(c, z, () => this.drawIris(c, cam));
     },
 
     drawInteractionProgress(c, cam, visible) {

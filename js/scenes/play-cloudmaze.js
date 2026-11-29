@@ -118,7 +118,7 @@
       this.pl.body.grounded = true; this.pl.body.groundKind = 1;
       this.checkpoint = { x: this.pl.body.x, y: this.pl.body.y }; this.pendingCP = false;
       this.trail = []; this.journeyLock = 'rainbow'; this.journeyHold = 0;
-      BB.Camera.snap(room, this.pl.body); this.lastCam = { x: BB.Camera.x, y: BB.Camera.y };
+      BB.Camera.snap(room, this.pl.body); this.lastCam = { x: BB.Camera.x, y: BB.Camera.y }; this.lastActive = { x: BB.Camera.active.x, y: BB.Camera.active.y };
       this.enterZone(room.zone); this.zoneCard = 0;
       BB.Music.play(BB.ZONES[room.zone].key);
       if (rescued) {

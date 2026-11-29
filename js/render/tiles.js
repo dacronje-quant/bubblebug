@@ -44,7 +44,10 @@
   // Terrain is cached in chunks of CHUNK×CHUNK tiles (built only when on
   // screen, kept within a small budget): one huge canvas per room was slow
   // to draw and heavy on a tablet's graphics memory.
-  const CHUNK = 8, BUDGET = 90;
+  const CHUNK = 8;
+  // about the same memory at any art density, but never fewer chunks than
+  // an unzoomed (arena) screen and the ring warmed around it need
+  const budget = () => Math.max(60, Math.round(90 * 4 / (G.artScale * G.artScale)));
   const cache = new Map(); // "room:cx,cy" → { canvas, shy, ext, version, scale } (most recent last)
 
   // ──── Rounded tile body ────
@@ -509,11 +512,11 @@
   // draws dozens of them every frame (one image copy instead of 7 shapes).
   const flowerSprites = new Map();
   function flowerStamp(c, x, y, col, s) {
-    const key = col + s + '@' + G.scale;
+    const key = col + s + '@' + G.artScale;
     let sp = flowerSprites.get(key);
     if (!sp) {
       const r = 4.3 * s + 1.5, h = 11.3 * s + 3;
-      sp = G.offscreen(r * 2, h);
+      sp = G.offscreen(r * 2, h, G.artScale);
       sp.ox = r; sp.oy = h - 1.5;
       flower(sp.ctx, sp.ox, sp.oy, col, s);
       flowerSprites.set(key, sp);
@@ -723,10 +726,10 @@
         hasUnder = hasUnder || under;
       }
     }
-    const out = { canvas: null, shy: null, under: null, ext, version: room.version, scale: G.scale };
+    const out = { canvas: null, shy: null, under: null, ext, version: room.version, scale: G.artScale };
     if (!tiles.length && !ledges.length) return out; // open sky: nothing to draw
     const layer = () => {
-      const o = G.offscreen(ext.x1 - ext.x, ext.y1 - ext.y);
+      const o = G.offscreen(ext.x1 - ext.x, ext.y1 - ext.y, G.artScale);
       o.ctx.translate(-ext.x, -ext.y);
       o.ctx.beginPath(); o.ctx.rect(ext.x, ext.y, ext.x1 - ext.x, ext.y1 - ext.y); o.ctx.clip();
       return o;
@@ -762,12 +765,12 @@
   function chunk(room, cx, cy) {
     const key = room.id + ':' + cx + ',' + cy;
     let e = cache.get(key);
-    if (e && (e.version !== room.version || e.scale !== G.scale)) e = null;
+    if (e && (e.version !== room.version || e.scale !== G.artScale)) e = null;
     if (e) cache.delete(key); // (re-insert below: most recently used last)
     else e = buildChunk(room, cx, cy);
     cache.set(key, e);
     // keep memory modest: drop the least recently used chunks
-    while (cache.size > BUDGET) cache.delete(cache.keys().next().value);
+    while (cache.size > budget()) cache.delete(cache.keys().next().value);
     return e;
   }
 
@@ -785,7 +788,7 @@
       const cya = Math.max(0, Math.floor((cam.y - pad - room.py) / pad)), cyb = Math.min(Math.ceil(room.h / CHUNK) - 1, Math.floor((cam.y + G.H + pad - room.py) / pad));
       for (let cy = cya; cy <= cyb; cy++) for (let cx = cxa; cx <= cxb; cx++) {
         const e = cache.get(room.id + ':' + cx + ',' + cy);
-        if (e && e.version === room.version && e.scale === G.scale) continue;
+        if (e && e.version === room.version && e.scale === G.artScale) continue;
         const d = Math.hypot(room.px + (cx + 0.5) * pad - (cam.x + G.W / 2), room.py + (cy + 0.5) * pad - (cam.y + G.H / 2));
         if (d < bestD) { bestD = d; best = [room, cx, cy]; }
       }

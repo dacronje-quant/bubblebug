@@ -111,6 +111,25 @@ stop speech. Run `node tools/test-music.js`, `node tools/test-voice.js`,
 `node tools/test-guidance.js` and the music/voice browser checks for these
 behaviors, including offline `file://` playback.
 
+# Trying the close-up camera
+
+The world is drawn 1.5× closer (`CFG.ZOOM` in `js/core/config.js`), so the
+kitten is about an eighth of the screen tall. Walk through a few zones: the
+HUD, cards and touch buttons stay their usual size, and standing floors stay
+above the touch row. Walk into a boss arena: the camera eases out to show
+the whole arena, and eases back in when you leave. Join a second kitten
+(pause → two kittens, or Start on a second controller): the camera pulls back
+to the full view so both kittens have room, and returns when the friend
+leaves. Pollen, rain and snow drift at their usual size.
+
+Run `node tools/test-camera-zoom.js` for the per-room framing, arena glides
+and two-kitten pull-back. The zoom only changes what is drawn: residents and
+bubble targets keep running in an unzoomed shadow camera's screen, and the
+drifting motes (whose rain respawns use the game's random numbers) follow it
+too, so recorded inputs replay to exactly the same save with or without the
+zoom. `node tools/test-touch-ground-browser.js` measures floor clearance
+through the zoom.
+
 # Trying Glow and aerial jumps
 
 Skill unlocks use a picture strip with no words or numbers. Jump taps visibly

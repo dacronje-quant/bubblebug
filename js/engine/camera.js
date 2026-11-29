@@ -4,6 +4,10 @@
 //  side by side at the same height), so it scrolls straight across those
 //  seams. Into any other room it glides across while the kitten and the
 //  rest of the adventure keep moving.
+//
+//  The camera is zoomed in on the world (CFG.ZOOM), so it sees a
+//  VIEW_W/zoom × VIEW_H/zoom window of world pixels (viewW/viewH). Boss
+//  arenas and two-kitten play pull back, and the zoom glides along.
 // ════════════════════════════════════════════════════════════════
 (function (BB) {
   'use strict';
@@ -31,46 +35,69 @@
     return depth;
   }
 
-  BB.Camera = {
+  // fixedZoom: a camera that never zooms (see `active` below)
+  const makeCamera = fixedZoom => ({
     x: 0, y: 0, lookX: 0, lookY: 0,
     revision: 0, // snaps mark camera discontinuities for render interpolation
-    slide: null, // { from:{x,y}, to:{x,y}, t, dur }
+    zoom: fixedZoom || C.ZOOM,
+    slide: null, // { from:{x,y,z}, to:{x,y,z}, t, dur }
 
-    clampTo(room, x, y) {
-      const G = BB.G;
+    zoomFor(room) {
+      if (fixedZoom) return fixedZoom;
+      if (BB.Play && BB.Play.pl2) return C.COOP_ZOOM;
+      if (room.def.zoom) return room.def.zoom;
+      return room.def.arena ? C.ARENA_ZOOM : C.ZOOM;
+    },
+    // the camera's window onto the world, in world px
+    viewW(z = this.zoom) { return C.VIEW_W / z; },
+    viewH(z = this.zoom) { return C.VIEW_H / z; },
+
+    // The part of the world the adventure keeps running in (residents,
+    // bubble targets): exactly what an unzoomed camera would show, so who
+    // keeps moving never depends on the zoom.
+    activeRect() {
+      const a = this.active || this;
+      return { x: a.x, y: a.y, w: a.viewW(), h: a.viewH() };
+    },
+
+    clampTo(room, x, y, z = this.zoom) {
+      const G = BB.G, vw = this.viewW(z), vh = this.viewH(z);
       // Touch play may look a little farther down to keep the lowest firm
       // surface above the controls. The terrain and collision map stay intact.
       const touch = BB.Input.touchEnabled && document.body.classList.contains('touch');
       const g = room.camGroup;
       const soilDepth = !touch ? 0 : g && g.strip ? stripDepth(g) : floorDepth(room);
-      const groundPad = bottom => touch && soilDepth > 0 ? Math.max(0, G.touchFloorReserve - soilDepth - (bottom - room.py - room.ph)) : 0;
+      // (the reserve is measured on screen; in world px it shrinks with the zoom)
+      const groundPad = bottom => touch && soilDepth > 0 ? Math.max(0, G.touchFloorReserve / z - soilDepth - (bottom - room.py - room.ph)) : 0;
       // keep the view inside [lo, hi]; a room narrower (or shorter) than the
       // view is simply centred, so the camera never flips between its edges
       const fit = (v, lo, hi, view) => hi - lo <= view ? lo + (hi - lo - view) / 2 : BB.clamp(v, lo, hi - view);
       // A camera group shares one continuous camera space. Seeing the next
       // room before entering it makes the walk legible.
-      if (g) return { x: fit(x, g.px, g.px1, G.W), y: fit(y, g.py, g.py1 + groundPad(g.py1), G.H) };
+      if (g) return { x: fit(x, g.px, g.px1, vw), y: fit(y, g.py, g.py1 + groundPad(g.py1), vh) };
       return {
-        x: fit(x, room.px, room.px + room.pw, G.W),
+        x: fit(x, room.px, room.px + room.pw, vw),
         // A connecting shaft may reveal its real ceiling and the hatch
         // above it before the kitten jumps through the room boundary.
-        y: fit(y, room.py - (room.def.ceilingPeek || 0) * C.TILE, room.py + room.ph + groundPad(room.py + room.ph), G.H),
+        y: fit(y, room.py - (room.def.ceilingPeek || 0) * C.TILE, room.py + room.ph + groundPad(room.py + room.ph), vh),
       };
     },
 
-    targetFor(room, p) {
-      const G = BB.G;
+    targetFor(room, p, z = this.zoom) {
+      const vw = this.viewW(z), vh = this.viewH(z);
       const want = {
-        x: p.x + p.w / 2 - G.W / 2 + this.lookX,
+        x: p.x + p.w / 2 - vw / 2 + this.lookX,
         // on touchscreens frame the kitten a little higher, clear of the thumb buttons
-        y: p.y + p.h / 2 - G.H * (BB.Input.touchEnabled ? 0.5 : 0.55) + this.lookY,
+        y: p.y + p.h / 2 - vh * (BB.Input.touchEnabled ? 0.5 : 0.55) + this.lookY,
       };
-      return this.clampTo(room, want.x, want.y);
+      return this.clampTo(room, want.x, want.y, z);
     },
 
     snap(room, p) {
+      if (this.active) this.active.snap(room, p);
       this.revision++;
       this.lookX = p.facing * 50; this.lookY = 0;
+      this.zoom = this.zoomFor(room);
       const t = this.targetFor(room, p);
       this.x = t.x; this.y = t.y;
       this.slide = null;
@@ -81,29 +108,50 @@
     sameGroup(a, b) { return !!(a && b && a.camGroup && a.camGroup === b.camGroup); },
 
     startSlide(room, p, fromRoom) {
+      if (this.active) this.active.startSlide(room, p, fromRoom);
       if (this.sameGroup(room, fromRoom)) return;
-      const to = this.targetFor(room, p);
+      const z = this.zoomFor(room), to = this.targetFor(room, p, z);
       const zone = fromRoom && fromRoom.zone !== room.zone;
-      this.slide = { from: { x: this.x, y: this.y }, to, t: 0, dur: zone ? C.ZONE_SLIDE : C.ROOM_SLIDE };
+      this.slide = { from: { x: this.x, y: this.y, z: this.zoom }, to: { x: to.x, y: to.y, z }, t: 0, dur: zone ? C.ZONE_SLIDE : C.ROOM_SLIDE };
     },
 
     get sliding() { return !!this.slide; },
 
     update(room, p) {
+      if (this.active) this.active.update(room, p);
       if (this.slide) {
         const s = this.slide;
         // The kitten can jump, flap or run during a glide. Aim at its
         // current position so the camera finishes beside it, not where
         // it crossed the room boundary a few ticks ago.
-        s.to = this.targetFor(room, p);
+        const tz = s.to.z, to = this.targetFor(room, p, tz);
+        s.to = { x: to.x, y: to.y, z: tz };
         s.t++;
         // smootherstep: starts and lands gently, no sudden lurch
         const u = Math.min(1, s.t / s.dur);
         const k = u * u * u * (u * (u * 6 - 15) + 10);
-        this.x = BB.lerp(s.from.x, s.to.x, k);
-        this.y = BB.lerp(s.from.y, s.to.y, k);
-        if (s.t >= s.dur) this.slide = null;
+        const f = s.from;
+        if (f.z === tz) {
+          this.x = BB.lerp(f.x, s.to.x, k);
+          this.y = BB.lerp(f.y, s.to.y, k);
+        } else {
+          // glide the centre of the view (not its corner) while the zoom changes
+          const z = BB.lerp(f.z, tz, k);
+          const cx = BB.lerp(f.x + this.viewW(f.z) / 2, s.to.x + this.viewW(tz) / 2, k);
+          const cy = BB.lerp(f.y + this.viewH(f.z) / 2, s.to.y + this.viewH(tz) / 2, k);
+          this.zoom = z;
+          this.x = cx - this.viewW(z) / 2; this.y = cy - this.viewH(z) / 2;
+        }
+        if (s.t >= s.dur) { this.slide = null; this.zoom = tz; this.x = s.to.x; this.y = s.to.y; }
         return;
+      }
+      // a room's zoom normally arrives with its glide; ease there otherwise
+      // (a friend joins or leaves, or a scroll across a camera group)
+      const zt = this.zoomFor(room);
+      if (this.zoom !== zt) {
+        const cx = this.x + this.viewW() / 2, cy = this.y + this.viewH() / 2;
+        this.zoom = Math.abs(this.zoom - zt) < 0.002 ? zt : BB.lerp(this.zoom, zt, 0.08);
+        this.x = cx - this.viewW() / 2; this.y = cy - this.viewH() / 2;
       }
       // gentle look-ahead in the facing direction; peek down while falling fast
       this.lookX = BB.lerp(this.lookX, p.facing * 50 + p.vx * 8, 0.04);
@@ -114,5 +162,11 @@
       const c = this.clampTo(room, this.x, this.y);
       this.x = c.x; this.y = c.y;
     },
-  };
+  });
+
+  BB.Camera = makeCamera(null);
+  // A shadow camera that moves exactly as the unzoomed camera always did.
+  // The adventure's "who's on screen" rules use its window (activeRect), so
+  // the zoom changes what you see, never how the game plays.
+  BB.Camera.active = makeCamera(1);
 })(window.BB);

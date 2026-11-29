@@ -327,7 +327,7 @@
     const st = pose(b);
     st.scale = LOOK;
     BB.Critters.shadow(c, b.kind, x, y, st);
-    const scale = BB.G.scale, tick = Math.floor(b.t);
+    const scale = BB.G.artScale, tick = Math.floor(b.t);
     let sp = b.sprite;
     if (!sp || sp.scale !== scale) sp = b.sprite = Object.assign(BB.G.offscreen(SPRITE_W, SPRITE_H, scale), { t: null });
     if (sp.t === null || tick - sp.t >= stride || tick < sp.t) {

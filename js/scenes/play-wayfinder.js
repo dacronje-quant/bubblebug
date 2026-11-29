@@ -202,6 +202,7 @@
       let dir = s.kind === 'walk' ? (s.dx ? (s.dx > 0 ? 0 : Math.PI) : (s.dy > 0 ? Math.PI / 2 : -Math.PI / 2)) : Math.PI / 2;
       if (s.kind === 'walk' && s.dx) y -= T * 0.5;
       if (s.kind !== 'walk') y -= T * 2.2; // above the lift, flap or door, pointing down at it
+      x *= cam.zoom || 1; y *= cam.zoom || 1; // (drawn on the unzoomed HUD layer)
       const m = 46, Wd = G().W, H = G().H;
       const onScreen = x > m && x < Wd - m && y > m + 40 && y < H - m;
       c.save();

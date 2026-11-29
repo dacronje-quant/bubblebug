@@ -13,6 +13,8 @@
   const lights = [];
 
   function ensure() {
+    // the camera's window changes size with its zoom: keep the map matched
+    if (shade && (shade.canvas.width !== Math.ceil(G.W * RES) || shade.canvas.height !== Math.ceil(G.H * RES))) shade = null;
     if (!shade) {
       const c = document.createElement('canvas');
       c.width = Math.ceil(G.W * RES); c.height = Math.ceil(G.H * RES);

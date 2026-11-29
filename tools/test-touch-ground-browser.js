@@ -35,7 +35,7 @@ const out = path.resolve(process.argv[2] || 'test-output/release-audit/touch-gro
           if (!spot) throw new Error('No standing spot in ' + id);
           P.pl.body = BB.Physics.newBody((r.x+spot.x)*32+6,(r.y+spot.y)*32-24);
           P.pl.body.grounded = true; BB.Camera.snap(r,P.pl.body);
-          const view = {...G.view}, floorY = view.y + ((r.y+spot.y)*32 - BB.Camera.y)*view.h/G.H;
+          const view = {...G.view}, floorY = view.y + ((r.y+spot.y)*32 - BB.Camera.y)*BB.Camera.zoom*view.h/G.H; // (world px → screen, through the camera's zoom)
           const buttons = [...document.querySelectorAll('.tbtn')].filter(b => b.checkVisibility()).map(b => {
             const q = b.getBoundingClientRect(); return { id:b.id,x:q.x,y:q.y,w:q.width,h:q.height };
           });
@@ -72,7 +72,7 @@ const out = path.resolve(process.argv[2] || 'test-output/release-audit/touch-gro
             if (!spot) continue;
             const body = BB.Physics.newBody((r.x+spot.x)*32+6,(r.y+spot.y)*32-24);
             body.grounded=true; BB.Camera.snap(r,body);
-            const floorY=G.view.y+((r.y+spot.y)*32-BB.Camera.y)*G.view.h/G.H;
+            const floorY=G.view.y+((r.y+spot.y)*32-BB.Camera.y)*BB.Camera.zoom*G.view.h/G.H;
             cases.push({room:r.id,floorY,top,clear:floorY<=top});
           }
           return cases;

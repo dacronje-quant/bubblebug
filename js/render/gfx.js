@@ -17,6 +17,7 @@
     surround: document.getElementById('surround'),
     W: C.VIEW_W, H: C.VIEW_H,
     scale: 1,                 // backing pixels per logical pixel
+    artScale: 1,              // pixel density cached world art is painted at
     maxScale: C.MAX_RENDER_SCALE, // lowered automatically on slow machines
     view: { x: 0, y: 0, w: 0, h: 0 }, // canvas placement in CSS px
     touchFloorReserve: 0,
@@ -55,6 +56,8 @@
       const s = BB.clamp((w * dpr) / G.W, 0.75, G.maxScale);
       const changed = Math.abs(s - G.scale) > 0.01 || canvas.width !== Math.round(G.W * s);
       G.scale = s;
+      // cached terrain and sprites are painted once, sharp at full zoom
+      G.artScale = Math.min(C.MAX_ART_SCALE, s * C.ZOOM);
       canvas.width = Math.round(G.W * s);
       canvas.height = Math.round(G.H * s);
       canvas.style.width = w + 'px';
@@ -86,6 +89,23 @@
     // CSS client coords → logical game coords
     toLogical(clientX, clientY) {
       return { x: (clientX - G.view.x) / G.view.w * G.W, y: (clientY - G.view.y) / G.view.h * G.H };
+    },
+
+    // Run fn as if the screen showed only the camera's zoomed window onto the
+    // world: inside, G.W × G.H is that window in world px and G.scale is
+    // backing px per world px, so culling, full-view fills and pixel
+    // snapping in world code just work. withView does it without drawing
+    // (for effects that update against the view); world also scales the
+    // canvas. The HUD is drawn outside, at the normal 960×540.
+    withView(zoom, fn) {
+      const W = G.W, H = G.H, s = G.scale;
+      G.W = W / zoom; G.H = H / zoom; G.scale = s * zoom;
+      try { return fn(); } finally { G.W = W; G.H = H; G.scale = s; }
+    },
+    world(c, zoom, fn) {
+      c.save();
+      c.scale(zoom, zoom);
+      try { return G.withView(zoom, fn); } finally { c.restore(); }
     },
 
     begin() { ctx.setTransform(G.scale, 0, 0, G.scale, 0, 0); },

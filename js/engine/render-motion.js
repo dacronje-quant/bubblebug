@@ -27,7 +27,7 @@
       capture(BB.Main.scene, scene === 'play' ? ['t', 'narrowDim', 'flash'] : ['t']);
       if (scene !== 'play') return;
       const p = BB.Play;
-      capture(BB.Camera, ['x', 'y']);
+      capture(BB.Camera, ['x', 'y', 'zoom']);
       capture(BB.Camera.slide, ['t']);
       capture(p.pl); capture(p.pl && p.pl.body, ['x', 'y']);
       if (p.pl2) { capture(p.pl2.pl); capture(p.pl2.pl.body, ['x', 'y']); }

@@ -14,7 +14,8 @@
       const job = this.guidance.jobs[id];
       if (job && job.room !== this.room) return;
       const b = this.pl.body;
-      BB.HUD.buttonIcon(c, action, b.x + b.w / 2 - cam.x, b.y - cam.y - 45, 1.1, 0.65 + Math.sin(this.t * .12) * .35);
+      const z = cam.zoom || 1; // (drawn on the unzoomed HUD layer)
+      BB.HUD.buttonIcon(c, action, (b.x + b.w / 2 - cam.x) * z, (b.y - cam.y) * z - 45, 1.1, 0.65 + Math.sin(this.t * .12) * .35);
     },
     sayGuidance(id, condition, delay = 0) {
       const heard = this.save.voiceStory = this.save.voiceStory || {};

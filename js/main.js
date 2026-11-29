@@ -115,7 +115,7 @@
     // spare time this frame: build the terrain just off screen, and the
     // backdrop of a zone close by, ahead of time
     if (Main.name === 'play' && BB.Play.visibleRooms && performance.now() - now < 8) {
-      BB.Tiles.warm(BB.Play.visibleRooms, BB.Camera);
+      G.withView(BB.Camera.zoom, () => BB.Tiles.warm(BB.Play.visibleRooms, BB.Camera));
       BB.Backdrops.warm(BB.Play.backdropsAhead(), now + 10);
     }
     requestAnimationFrame(frame);
