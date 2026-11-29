@@ -79,5 +79,12 @@
     ROOM_SLIDE: 26,         // ticks for the camera to glide between rooms
     RESCUE_TIME: 80,        // ticks of the dandelion float back to safety
     MAX_RENDER_SCALE: 2,
+    // Camera zoom on the world (the HUD and menus are never zoomed).
+    // 1.5 makes the kitten about an eighth of the screen tall, like the
+    // heroes of Hollow Knight or Nine Sols; boss arenas pull back to show
+    // the whole one-screen arena, and the camera eases between the two.
+    ZOOM: 1.5,
+    ARENA_ZOOM: 1,
+    MAX_TILE_SCALE: 3,      // cap on the terrain cache's pixel density (memory)
   });
 })(window.BB);

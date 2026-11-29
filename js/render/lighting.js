@@ -13,6 +13,9 @@
   const lights = [];
 
   function ensure() {
+    // the camera's window changes size with its zoom: keep the map matched
+    const w = Math.ceil(G.W * RES), h = Math.ceil(G.H * RES);
+    if (shade && (shade.canvas.width !== w || shade.canvas.height !== h)) shade = null;
     if (!shade) {
       const c = document.createElement('canvas');
       c.width = Math.ceil(G.W * RES); c.height = Math.ceil(G.H * RES);
@@ -22,7 +25,7 @@
   }
 
   BB.Lighting = {
-    // x, y in screen (logical) px
+    // x, y in view px (world px relative to the camera)
     add(x, y, r, color = '#fff2c8', strength = 1) { lights.push({ x, y, r, color, strength }); },
     clear() { lights.length = 0; },
 

@@ -599,8 +599,8 @@
   // ──── Build a room's static canvases ────
   function build(room) {
     const z = room.zone;
-    const off = G.offscreen(room.pw + 64, room.ph + 64);
-    const shy = G.offscreen(room.pw + 64, room.ph + 64);
+    const off = G.offscreen(room.pw + 64, room.ph + 64, G.tileScale);
+    const shy = G.offscreen(room.pw + 64, room.ph + 64, G.tileScale);
     let hasShy = false;
     // paint with a 32px margin so tops/overhangs at edges aren't clipped
     for (const layer of [off, shy]) layer.ctx.translate(32, 32);
@@ -632,16 +632,16 @@
         if (room.grid[r][col] === '-') paintLedge(off.ctx, z, room.x + col, room.y + r, col * T, r * T);
       }
     }
-    return { canvas: off.canvas, shy: hasShy ? shy.canvas : null, version: room.version, scale: G.scale };
+    return { canvas: off.canvas, shy: hasShy ? shy.canvas : null, version: room.version, scale: G.tileScale };
   }
 
   function get(room) {
     let e = cache.get(room.id);
-    if (!e || e.version !== room.version || e.scale !== G.scale) {
+    if (!e || e.version !== room.version || e.scale !== G.tileScale) {
       e = build(room);
       cache.set(room.id, e);
       // keep memory modest: only the most recent rooms stay cached
-      if (cache.size > 6) cache.delete(cache.keys().next().value);
+      if (cache.size > 5) cache.delete(cache.keys().next().value);
     }
     return e;
   }

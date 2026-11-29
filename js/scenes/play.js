@@ -946,7 +946,8 @@
     // ──── Drawing ────
     draw(c) {
       const cam0 = Cam();
-      const sc = G().scale;
+      const zoom = cam0.zoom;
+      const sc = G().scale * zoom; // backing px per world px
       let sx = 0, sy = 0;
       if (this.shakeT > 0) {
         const k = this.shakeT / 14 * this.shakeAmp;
@@ -954,6 +955,24 @@
       }
       const cam = { x: Math.round((cam0.x + sx) * sc) / sc, y: Math.round((cam0.y + sy) * sc) / sc };
       const t = this.t;
+
+      // the world, through the camera's zoom
+      G().world(c, zoom, () => this.drawWorld(c, cam0, cam, t));
+
+      // screen-space overlays and the HUD, never zoomed
+      this.drawVignette(c);
+      if (this.mood <= 1 && !this.party) {
+        // feeling low: a soft blue hush around the edges
+        const k = 0.5 + Math.sin(t * 0.06) * 0.2;
+        const g = c.createRadialGradient(G().W / 2, G().H / 2, G().H * 0.35, G().W / 2, G().H / 2, G().H * 0.9);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(60,80,150,${0.32 * k})`);
+        c.fillStyle = g; c.fillRect(0, 0, G().W, G().H);
+      }
+      this.drawHUDLayer(c, cam, zoom, t);
+      G().world(c, zoom, () => this.drawIris(c, cam));
+    },
+
+    drawWorld(c, cam0, cam, t) {
       const room = this.room;
 
       // backdrop (crossfade during a zone-changing slide)
@@ -1046,16 +1065,10 @@
       BB.Lighting.render(c, this.darkness());
 
       PT().ambientDraw(c, t);
-      this.drawVignette(c);
-      if (this.mood <= 1 && !this.party) {
-        // feeling low: a soft blue hush around the edges
-        const k = 0.5 + Math.sin(t * 0.06) * 0.2;
-        const g = c.createRadialGradient(G().W / 2, G().H / 2, G().H * 0.35, G().W / 2, G().H / 2, G().H * 0.9);
-        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(60,80,150,${0.32 * k})`);
-        c.fillStyle = g; c.fillRect(0, 0, G().W, G().H);
-      }
+      if (this.trickHint > 0) this.drawTrickHint(c, cam);
+    },
 
-      // HUD
+    drawHUDLayer(c, cam, zoom, t) {
       BB.HUD.drawHUD(c, {
         stars: BB.Save.count(this.save.sparkles),
         hearts: BB.Save.count(this.save.friends),
@@ -1068,7 +1081,7 @@
       for (const f of this.healFx) {
         // a heart flies from a new friend up to your happy suns
         const k = BB.easeInOut(f.t / 40);
-        const hx = BB.lerp(f.x - cam.x, 40 + (this.mood - 1) * 24, k), hy = BB.lerp(f.y - cam.y, 31, k) - Math.sin(k * Math.PI) * 40;
+        const hx = BB.lerp((f.x - cam.x) * zoom, 40 + (this.mood - 1) * 24, k), hy = BB.lerp((f.y - cam.y) * zoom, 31, k) - Math.sin(k * Math.PI) * 40;
         c.fillStyle = '#ff7eb6'; G().heart(hx, hy, 8, c); c.fill();
       }
       const boss = this.activeBoss;
@@ -1076,7 +1089,6 @@
       if (this.bossCard) BB.HUD.drawBossCard(c, this.bossCard.b, this.bossCard.t, t);
       if (this.trickCard) this.drawTrickCard(c, t);
       if (this.outfitCard) this.drawOutfitCard(c, t);
-      if (this.trickHint > 0) this.drawTrickHint(c, cam);
       BB.HUD.drawZoneCard(c, this.cardZone, this.zoneCard / 40, t);
       if (this.gift && this.gift.card > 0) {
         c.fillStyle = `rgba(20,10,40,${0.35 * this.gift.card})`; c.fillRect(0, 0, G().W, G().H);
@@ -1086,7 +1098,6 @@
       if (this.flash > 0) { c.fillStyle = `rgba(255,248,220,${this.flash / 20})`; c.fillRect(0, 0, G().W, G().H); this.flash--; }
       if (this.mapOn && !(this.gift && this.gift.card > 0)) BB.MapView.draw(c, 'overlay', t);
       if (this.wardrobe) this.drawWardrobe(c, t);
-      this.drawIris(c, cam);
     },
 
     // the save-point lantern: a little post with a glowing paw-print lamp

@@ -16,6 +16,7 @@
     canvas, ctx,
     W: C.VIEW_W, H: C.VIEW_H,
     scale: 1,                 // backing pixels per logical pixel
+    tileScale: 1,             // pixel density the terrain cache is painted at
     maxScale: C.MAX_RENDER_SCALE, // lowered automatically on slow machines
     view: { x: 0, y: 0, w: 0, h: 0 }, // canvas placement in CSS px
     t: 0,                     // global animation clock (ticks)
@@ -30,6 +31,7 @@
       const s = BB.clamp((w * dpr) / G.W, 0.75, G.maxScale);
       const changed = Math.abs(s - G.scale) > 0.01 || canvas.width !== Math.round(G.W * s);
       G.scale = s;
+      G.tileScale = Math.min(C.MAX_TILE_SCALE, s * C.ZOOM);
       canvas.width = Math.round(G.W * s);
       canvas.height = Math.round(G.H * s);
       canvas.style.width = w + 'px';
@@ -47,6 +49,18 @@
     },
 
     begin() { ctx.setTransform(G.scale, 0, 0, G.scale, 0, 0); },
+
+    // Draw the world through the camera's zoom. Inside fn, G.W × G.H is the
+    // camera's window in world px and G.scale is backing px per world px,
+    // so world drawing code (culling, full-view fills, pixel snapping)
+    // just works. The HUD is drawn outside, at the normal 960×540.
+    world(c, zoom, fn) {
+      const W = G.W, H = G.H, s = G.scale;
+      G.W = W / zoom; G.H = H / zoom; G.scale = s * zoom;
+      c.save();
+      c.scale(zoom, zoom);
+      try { fn(); } finally { c.restore(); G.W = W; G.H = H; G.scale = s; }
+    },
 
     // Offscreen canvas sized in logical px, drawn at the current scale
     offscreen(w, h, scale = G.scale) {
